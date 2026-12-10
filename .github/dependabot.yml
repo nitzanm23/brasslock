@@ -1,0 +1,25 @@
+# Monthly dependency updates, grouped into one pull request per ecosystem. CI runs on each one.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      npm:
+        patterns: ["*"]
+        update-types: [minor, patch]
+    ignore:
+      # TypeScript majors wait until typescript-eslint supports them (it supports up to 6.0).
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      # Node types follow the Node version the project runs on (.nvmrc), not the newest Node.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

@@ -1,0 +1,5 @@
+dist/
+package-lock.json
+public/
+src/firmware/brasslock.wasm
+tinkercad/brasslock/brasslock.ino

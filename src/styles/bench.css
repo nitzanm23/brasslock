@@ -1,0 +1,661 @@
+/**
+ * BrassLock: the bench.
+ *
+ * The masthead, the 3D stage, and the device panel beside it: the LCD, the LEDs, the keypad, the
+ * lock button, and the bench tools. On wide screens the stage and the panel sit side by side. On
+ * narrow ones the panel follows the stage.
+ */
+
+/* ========== MASTHEAD ========== */
+.masthead {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: var(--masthead-h);
+  padding: 0 clamp(16px, 4vw, 40px);
+  background: color-mix(in srgb, var(--enamel) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: auto;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.view-switch {
+  display: flex;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--enamel-raised);
+}
+
+.view-switch button {
+  min-height: 38px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.view-switch button[aria-pressed="true"] {
+  background: var(--brass);
+  color: var(--enamel);
+}
+
+.source-link {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ========== BENCH ========== */
+.bench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  grid-template-areas:
+    "intro intro"
+    "stage device";
+  gap: 20px 28px;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 28px clamp(16px, 4vw, 40px) 56px;
+}
+
+.intro {
+  grid-area: intro;
+  max-width: 62ch;
+}
+
+.intro h1 {
+  font-size: var(--step-3);
+  color: var(--brass);
+  letter-spacing: -0.01em;
+}
+
+.lede {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: var(--step-1);
+  line-height: 1.5;
+}
+
+/* ========== STAGE ========== */
+.stage {
+  grid-area: stage;
+  position: relative;
+  min-height: 560px;
+  overflow: hidden;
+  border-radius: var(--radius-l);
+  background:
+    radial-gradient(120% 90% at 50% 10%, #1f3b30 0%, transparent 60%),
+    var(--enamel-raised);
+  border: 1px solid var(--line);
+}
+
+.stage canvas,
+.stage-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.stage canvas {
+  touch-action: none;
+  cursor: grab;
+}
+
+.stage canvas:active {
+  cursor: grabbing;
+}
+
+.stage[data-ready] .stage-poster {
+  display: none;
+}
+
+/* The way to move the view, and back, once the 3D stage is ready */
+.stage-tools {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: none;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100% - 24px);
+}
+
+.stage[data-ready] .stage-tools {
+  display: flex;
+}
+
+.stage-help {
+  margin: 0;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--enamel) 72%, transparent);
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.35;
+  text-align: right;
+}
+
+.for-touch {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .for-mouse {
+    display: none;
+  }
+
+  .for-touch {
+    display: inline;
+  }
+}
+
+.reset-view {
+  flex: none;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--enamel) 80%, transparent);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.reset-view:hover {
+  border-color: var(--brass);
+}
+
+.stage-note {
+  position: absolute;
+  left: 16px;
+  bottom: 14px;
+  max-width: calc(100% - 32px);
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.stage-note:empty {
+  display: none;
+}
+
+/* ========== INSPECTOR ========== */
+.inspector {
+  /* Shares the stage's grid cell on wide screens, so it floats over the 3D view */
+  grid-area: stage;
+  align-self: start;
+  justify-self: start;
+  z-index: 1;
+  width: min(360px, calc(100% - 32px));
+  max-height: calc(100% - 96px);
+  margin: 16px;
+  overflow: auto;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: color-mix(in srgb, var(--enamel) 92%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+.inspector h2 {
+  font-size: var(--step-2);
+  color: var(--brass);
+}
+
+.inspector .role {
+  margin-top: 8px;
+  font-weight: 600;
+}
+
+.inspector .detail {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+
+.pin-list {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.92rem;
+}
+
+.pin-list li {
+  display: grid;
+  grid-template-columns: 12px auto 1fr;
+  gap: 4px 10px;
+  align-items: baseline;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+
+.pin-list .swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  transform: translateY(1px);
+}
+
+.pin-list .via {
+  grid-column: 2 / -1;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.pin-list b {
+  font-variant-numeric: tabular-nums;
+}
+
+.legend {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 14px;
+  margin: 14px 0 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+  font-size: 0.86rem;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legend .swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.parts {
+  grid-area: stage;
+  align-self: end;
+  z-index: 1;
+  display: flex;
+  min-width: 0;
+  margin: 12px;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 4px;
+  scrollbar-width: thin;
+}
+
+.parts button {
+  flex: none;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--enamel) 90%, transparent);
+  color: var(--ink);
+  font-size: 0.9rem;
+}
+
+.parts button[aria-pressed="true"] {
+  border-color: var(--brass);
+  background: var(--brass);
+  color: var(--enamel);
+}
+
+/* ========== DEVICE ========== */
+.device {
+  grid-area: device;
+  align-self: start;
+  display: grid;
+  gap: 18px;
+  padding: 22px;
+  border-radius: var(--radius-l);
+  background: var(--enamel-raised);
+  /* A brass pinstripe set in from the edge, as painted on old safe doors */
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    inset 0 0 0 7px var(--enamel-raised),
+    inset 0 0 0 8px color-mix(in srgb, var(--brass) 55%, transparent);
+}
+
+.device:focus {
+  outline: none;
+}
+
+.lcd {
+  padding: 10px;
+  border-radius: var(--radius-s);
+  background: #08120e;
+  box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.6);
+}
+
+.lcd canvas {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 640 / 150;
+  border-radius: 3px;
+}
+
+/* ========== LEDS ========== */
+.indicators {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.led {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.led::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--led-off);
+  box-shadow: inset 0 -2px 3px rgb(0 0 0 / 0.4);
+  transition:
+    background 0.08s,
+    box-shadow 0.08s;
+}
+
+.led-red[data-on]::before {
+  background: var(--led-red);
+  box-shadow: 0 0 12px 2px color-mix(in srgb, var(--led-red) 70%, transparent);
+}
+
+.led-green[data-on]::before {
+  background: var(--led-green);
+  box-shadow: 0 0 12px 2px color-mix(in srgb, var(--led-green) 70%, transparent);
+}
+
+.led-try[data-on]::before {
+  background: var(--led-try);
+  box-shadow: 0 0 10px 1px color-mix(in srgb, var(--led-try) 70%, transparent);
+}
+
+.tries {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.tries-label {
+  margin-left: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ========== KEYPAD ========== */
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.key {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  min-height: 56px;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(#f3ecda, #ddd3bb);
+  color: #15231c;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow:
+    0 3px 0 #9d927a,
+    0 5px 10px rgb(0 0 0 / 0.35);
+  transition:
+    transform 0.06s,
+    box-shadow 0.06s;
+}
+
+.key small {
+  margin-top: 4px;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.key-command {
+  background: linear-gradient(#e2c27e, #c49d55);
+  box-shadow:
+    0 3px 0 #86662c,
+    0 5px 10px rgb(0 0 0 / 0.35);
+}
+
+.key:active,
+.key[data-pressed] {
+  transform: translateY(3px);
+  box-shadow:
+    0 0 0 #9d927a,
+    0 2px 4px rgb(0 0 0 / 0.35);
+}
+
+.key[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+/* Nobody at the safe: why the keypad is off, and a way back to it */
+.away {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--brass) 45%, transparent);
+  border-radius: var(--radius-m);
+  color: var(--ink);
+  font-size: 0.9rem;
+}
+
+.away[hidden] {
+  display: none;
+}
+
+.away button {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-s);
+  background: var(--brass);
+  color: var(--enamel);
+  font-weight: 600;
+}
+
+/* ========== LOCK BUTTON ========== */
+.device-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.lock-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 16px 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--enamel-high);
+  font-weight: 600;
+}
+
+.lock-cap {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff8a7a, #c4301f 70%);
+  box-shadow: 0 2px 0 #6e1a10;
+}
+
+.lock-button:active .lock-cap {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.hint strong {
+  color: var(--ink);
+}
+
+/* ========== BENCH TOOLS ========== */
+.bench-tools {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+
+.bench-tools summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.tools-note {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.slider {
+  display: grid;
+  gap: 6px;
+  margin-top: 14px;
+  font-size: 0.92rem;
+}
+
+.slider span {
+  display: flex;
+  justify-content: space-between;
+}
+
+.slider output {
+  font-variant-numeric: tabular-nums;
+  color: var(--brass);
+}
+
+.slider input {
+  width: 100%;
+  accent-color: var(--brass);
+}
+
+.tool-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.tool-buttons button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--enamel-high);
+  font-size: 0.9rem;
+}
+
+.tool-buttons button[aria-pressed="false"] {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+/* ========== NARROW SCREENS ========== */
+@media (max-width: 960px) {
+  .bench {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "intro"
+      "stage"
+      "parts"
+      "inspector"
+      "device";
+  }
+
+  /* Below the stage, in the page's flow, instead of over the 3D view */
+  .parts {
+    grid-area: parts;
+    margin: 0;
+  }
+
+  .inspector {
+    grid-area: inspector;
+    width: auto;
+    max-height: none;
+    margin: 0;
+    justify-self: stretch;
+    backdrop-filter: none;
+    background: var(--enamel-raised);
+  }
+
+  .stage {
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+  }
+
+  .device {
+    max-width: 520px;
+    width: 100%;
+    justify-self: center;
+  }
+}
+
+@media (max-width: 560px) {
+  .masthead {
+    gap: 10px;
+  }
+
+  .source-link {
+    display: none;
+  }
+
+  /* The name stays for screen readers, so the logo link keeps its name */
+  .brand span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .stage {
+    aspect-ratio: 4 / 5;
+  }
+
+  .device {
+    padding: 18px;
+  }
+
+  .device-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

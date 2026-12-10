@@ -1,0 +1,177 @@
+# CI/CD for BrassLock
+#
+# On every push to main:  firmware + site checks  ->  package dist/  ->  deploy to GitHub Pages
+# On every pull request:  the same checks only (nothing is published)
+#
+# One-time setup in the repository: Settings -> Pages -> Source: "GitHub Actions".
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch: # adds a "Run workflow" button in the Actions tab
+
+# A newer push to a pull request cancels its older check. Runs on main are never cancelled, so a
+# deployment that has started always finishes (GitHub's recommendation for Pages).
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+# The site is served from https://nitzanm23.github.io/brasslock/, so every asset URL in the build
+# starts with /brasslock/ (read by vite.config.ts).
+env:
+  DEPLOY_BASE: /brasslock/
+
+jobs:
+  # Both sketches are compiled for a real Arduino Uno: the source in firmware/brasslock and the
+  # one-file version pasted into Tinkercad, so a change that would not fit or not compile on the
+  # board, or in Tinkercad, fails here.
+  arduino:
+    name: Compile the sketches for Arduino Uno
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      # Installs Arduino CLI and the AVR core, then compiles each sketch. The report in the log
+      # shows the flash and RAM each one uses.
+      - name: Compile for arduino:avr:uno
+        uses: arduino/compile-sketches@v1
+        with:
+          fqbn: arduino:avr:uno
+          sketch-paths: |
+            - firmware/brasslock
+            - tinkercad/brasslock
+          libraries: |
+            - name: Keypad
+              version: 3.1.1
+            - name: LiquidCrystal I2C
+              version: 1.1.2
+            - name: Servo
+          enable-warnings-report: true
+
+  # The two generated files (the WebAssembly the page runs and the single-file Tinkercad sketch)
+  # are committed so the site builds without clang. This job checks the C++ formatting, rebuilds
+  # both files from the C++ sources, and fails if either differs, so they can never drift from the
+  # firmware.
+  firmware:
+    name: Check the C++ and rebuild the generated files
+    # Pinned to the Ubuntu release whose clang 18 produced the committed .wasm, byte for byte
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install clang, its formatter, and the WebAssembly linker
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends clang clang-format lld
+
+      # The C++ follows .clang-format, as the TypeScript follows Prettier
+      - name: Check the C++ formatting
+        run: clang-format --dry-run --Werror firmware/brasslock/*.h firmware/brasslock/*.ino firmware/wasm/*.cpp
+
+      - name: Rebuild the generated firmware files
+        run: npm run build:firmware
+
+      - name: Fail if they differ from the committed files
+        run: git diff --exit-code -- src/firmware/brasslock.wasm tinkercad/brasslock/brasslock.ino
+
+  validate:
+    name: Check, build, validate HTML & Lighthouse
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Type check, ESLint, Prettier, and the tests (firmware, circuit, page). Any failure stops
+      # the deploy.
+      - name: Run checks and tests
+        run: npm run check
+
+      # Builds dist/ and runs scripts/verify-build.mjs, which fails if the page shell, brand assets,
+      # fonts, manifest, firmware, or the separate 3D chunk are missing.
+      - name: Build
+        run: npm run build
+
+      # Checks the built page against the HTML standard and common accessibility rules. Two purely
+      # stylistic rules (doctype casing, self-closing tags) are turned off in
+      # .github/htmlvalidate.json to match the Prettier formatting used here.
+      - name: Validate HTML
+        run: npx --yes html-validate@11.21.1 --config .github/htmlvalidate.json dist/index.html
+
+      # Serves dist/ with "vite preview" under /brasslock/ and runs Lighthouse 3 times (Chrome is
+      # preinstalled on GitHub's Ubuntu runners). The build fails if Accessibility, Best Practices or
+      # SEO drop below 95. Performance is a warning only. The report link appears in the step log.
+      - name: Run Lighthouse CI
+        run: npx --yes @lhci/cli@0.16.1 autorun --config=.github/lighthouserc.json
+
+      - name: Upload build
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist
+          retention-days: 1
+
+  package:
+    name: Package site
+    needs: [arduino, firmware, validate] # runs only if the board, firmware and site checks passed
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read # let configure-pages read the Pages settings
+    steps:
+      # The exact build that passed the checks above is published. It is not built a second time.
+      - name: Download build
+        uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v6
+
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  # Deploying in its own job means a failed deploy can be re-run on its own: the uploaded site is
+  # reused instead of being uploaded a second time.
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write # publish to GitHub Pages
+      id-token: write # prove to Pages that this run comes from this repository
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    # One deployment at a time. A deployment that has started is never cancelled.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5

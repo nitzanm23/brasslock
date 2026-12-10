@@ -1,0 +1,46 @@
+/**
+ * BrassLock: design tokens.
+ *
+ * Bottle-green enamel and brass, as on an old safe, with parchment text. The only saturated colors
+ * belong to the device: the blue LCD of the Tinkercad circuit and the LEDs.
+ */
+
+/* ========== COLOR ========== */
+:root {
+  --enamel: #0e1c17;
+  --enamel-raised: #15281f;
+  --enamel-high: #1d362b;
+  --line: #2c4a3d;
+  --brass: #d6b46c;
+  --brass-deep: #a8843f;
+  --ink: #efe8d6;
+  --muted: #a8b4a4;
+  --focus: #f2d38c;
+
+  --led-red: #ff3b22;
+  --led-green: #22e03c;
+  --led-try: #2f62ff;
+  --led-off: #24372e;
+
+  color-scheme: dark;
+}
+
+/* ========== TYPE ========== */
+:root {
+  --font-display: "Zilla Slab", "Rockwell", "Roboto Slab", Georgia, serif;
+  --font-body:
+    "Atkinson Hyperlegible Next Variable", "Atkinson Hyperlegible", system-ui,
+    sans-serif;
+  --step-0: 1rem;
+  --step-1: 1.2rem;
+  --step-2: 1.6rem;
+  --step-3: clamp(2.6rem, 2rem + 3vw, 4.4rem);
+}
+
+/* ========== SPACE & SHAPE ========== */
+:root {
+  --radius-s: 6px;
+  --radius-m: 12px;
+  --radius-l: 20px;
+  --masthead-h: 64px;
+}

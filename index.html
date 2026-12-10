@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+  <!--
+    BrassLock: an Arduino keypad safe that runs its own firmware in the page (portfolio demo).
+    Sections: Masthead, Bench (the 3D view and the safe's controls), Three places, Built like a real
+    safe, Build it, Footer. src/main.ts starts the firmware (src/firmware/brasslock.wasm) and the 3D.
+  -->
+
+  <head>
+    <!-- Basic Meta -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="BrassLock is an Arduino keypad safe whose own C++ firmware runs in your browser through WebAssembly: open it in 3D, inspect every part of its circuit, and build it in Tinkercad."
+    />
+    <meta name="author" content="NM Dev · Nitzan Mizrachi" />
+    <meta name="theme-color" content="#0e1c17" />
+    <meta name="color-scheme" content="dark" />
+
+    <title>BrassLock | Open the Safe. Read the Circuit.</title>
+
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="./favicon.ico" sizes="32x32" />
+    <link rel="canonical" href="https://nitzanm23.github.io/brasslock/" />
+
+    <!-- Home screen install (Android, iOS) -->
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+
+    <!-- Social sharing preview (LinkedIn, Slack, WhatsApp, X). These require absolute URLs -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="BrassLock" />
+    <meta
+      property="og:title"
+      content="BrassLock | Open the Safe. Read the Circuit."
+    />
+    <meta
+      property="og:description"
+      content="An Arduino keypad safe whose own firmware runs in the browser: open it in 3D and inspect every part of its circuit."
+    />
+    <meta property="og:url" content="https://nitzanm23.github.io/brasslock/" />
+    <meta
+      property="og:image"
+      content="https://nitzanm23.github.io/brasslock/og-image.jpg"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="The BrassLock safe in 3D beside its keypad and LCD, next to the project name and description"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <a class="skip-link" href="#controls">Skip to the safe's controls</a>
+
+    <!-- ========== MASTHEAD ========== -->
+    <header class="masthead">
+      <a class="brand" href="./">
+        <img src="./brand/mark.svg" width="36" height="36" alt="" />
+        <span>BrassLock</span>
+      </a>
+      <div class="view-switch" role="group" aria-label="View">
+        <button type="button" data-view="safe" aria-pressed="true">Safe</button>
+        <button type="button" data-view="circuit" aria-pressed="false">
+          Circuit
+        </button>
+      </div>
+      <a class="source-link" href="https://github.com/nitzanm23/brasslock"
+        >Source code</a
+      >
+    </header>
+
+    <main>
+      <!-- ========== BENCH ========== -->
+      <section class="bench" aria-labelledby="title">
+        <div class="intro">
+          <h1 id="title">BrassLock</h1>
+          <p class="lede">
+            An Arduino keypad safe that runs its real firmware right here: the
+            C++ from the board, compiled to WebAssembly. Every line on its
+            screen and every beep comes from that code. The PIN is
+            <span data-pin>1234</span>.
+          </p>
+        </div>
+
+        <div class="stage" id="stage">
+          <picture>
+            <source
+              media="(max-width: 560px)"
+              srcset="./poster-portrait.webp"
+              width="720"
+              height="900"
+            />
+            <img
+              class="stage-poster"
+              src="./poster.webp"
+              width="1200"
+              height="900"
+              alt=""
+              fetchpriority="high"
+            />
+          </picture>
+          <p class="stage-note" id="stage-note" role="status"></p>
+          <div class="stage-tools">
+            <p class="stage-help">
+              <span class="for-mouse"
+                >Drag to turn. Right-drag or Shift-drag to move. Scroll to
+                zoom.</span
+              >
+              <span class="for-touch"
+                >Drag to turn. Two fingers to move and zoom.</span
+              >
+            </p>
+            <button type="button" class="reset-view" id="reset-view">
+              Reset view
+            </button>
+          </div>
+        </div>
+        <nav
+          class="parts"
+          id="parts"
+          aria-label="Parts of the circuit"
+          hidden
+        ></nav>
+        <div class="inspector" id="inspector" aria-live="polite" hidden></div>
+
+        <aside
+          class="device"
+          id="controls"
+          tabindex="-1"
+          aria-label="The safe's controls"
+        >
+          <noscript
+            ><p class="hint">
+              The safe runs its firmware with JavaScript, so its controls need
+              it. The rest of the page works without it.
+            </p></noscript
+          >
+
+          <div class="lcd">
+            <canvas
+              id="lcd"
+              width="640"
+              height="150"
+              aria-hidden="true"
+            ></canvas>
+            <p
+              class="visually-hidden"
+              id="lcd-text"
+              role="status"
+              aria-live="polite"
+            ></p>
+          </div>
+
+          <div class="indicators" id="indicators">
+            <span class="led led-red" data-led="red"><span>Red</span></span>
+            <span class="led led-green" data-led="green"
+              ><span>Green</span></span
+            >
+            <span class="tries" id="tries">
+              <span class="led led-try" data-led="try"></span>
+              <span class="led led-try" data-led="try"></span>
+              <span class="led led-try" data-led="try"></span>
+              <span class="tries-label" id="tries-label">3 tries left</span>
+            </span>
+          </div>
+
+          <div
+            class="keypad"
+            id="keypad"
+            role="group"
+            aria-label="Keypad"
+          ></div>
+
+          <p class="away" id="away" hidden>
+            Nobody is at the safe, so the keypad is off.
+            <button type="button" id="step-up">Step up to the safe</button>
+          </p>
+
+          <div class="device-row">
+            <button type="button" class="lock-button" id="lock-button">
+              <span class="lock-cap" aria-hidden="true"></span>
+              Lock button
+            </button>
+            <p class="hint">
+              The PIN is <strong data-pin>1234</strong>. You can also type on
+              your keyboard.
+            </p>
+          </div>
+
+          <details class="bench-tools">
+            <summary>On the bench</summary>
+            <p class="tools-note">
+              Stand-ins for the world around the safe. The firmware itself is
+              unchanged.
+            </p>
+            <div class="slider">
+              <span
+                ><label for="distance">Someone at the safe</label>
+                <output id="distance-value" for="distance"
+                  >50 cm away</output
+                ></span
+              >
+              <input
+                id="distance"
+                type="range"
+                min="10"
+                max="420"
+                step="10"
+                value="50"
+                aria-describedby="distance-note"
+              />
+              <p class="tools-note" id="distance-note">
+                Within 80 cm the screen wakes and the keypad works. 3 seconds
+                after everyone leaves, both go to sleep, and a safe left open
+                sounds an alarm.
+              </p>
+            </div>
+            <div class="slider">
+              <span
+                ><label for="temperature">Inside temperature</label>
+                <output id="temperature-value" for="temperature"
+                  >22 °C</output
+                ></span
+              >
+              <input
+                id="temperature"
+                type="range"
+                min="-10"
+                max="45"
+                step="0.5"
+                value="22"
+              />
+            </div>
+            <div class="tool-buttons">
+              <button type="button" id="skip">Skip ahead a minute</button>
+              <button type="button" id="speaker" aria-pressed="true">
+                Speaker
+              </button>
+              <button type="button" id="reset">Factory reset</button>
+            </div>
+          </details>
+        </aside>
+      </section>
+
+      <!-- ========== THREE PLACES ========== -->
+      <section class="story" aria-labelledby="places-title">
+        <h2 id="places-title">One firmware, three places</h2>
+        <p>
+          The safe's rules live in one C++ controller with no hardware in it.
+          The Arduino sketch wraps it in the keypad, LCD, sensors, servo, and
+          buzzer. Compiled with clang, the same file becomes an 8.4 KB
+          WebAssembly module for this page, and a script folds everything into a
+          single sketch for Tinkercad, whose editor holds one file. A change to
+          the rules reaches all three.
+        </p>
+        <dl class="places">
+          <div>
+            <dt>On the Arduino Uno</dt>
+            <dd>
+              <code>firmware/brasslock/</code>: the controller, the display, and
+              the sketch that reads the hardware. Compiled for the Uno in CI on
+              every push.
+            </dd>
+          </div>
+          <div>
+            <dt>In Tinkercad</dt>
+            <dd>
+              <code>tinkercad/brasslock/brasslock.ino</code>: the same code in
+              one file, running in the public Tinkercad circuit.
+            </dd>
+          </div>
+          <div>
+            <dt>In this page</dt>
+            <dd>
+              <code>brasslock.wasm</code>: the controller and display, with the
+              page standing in for the keypad, both sensors, the EEPROM, and the
+              speaker. Automated tests drive it like a person would.
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- ========== BUILT LIKE A REAL SAFE ========== -->
+      <section class="story" aria-labelledby="trust-title">
+        <h2 id="trust-title">Built like a real safe</h2>
+        <p>
+          A safe is only as good as its rules, so every rule is in the firmware,
+          tested, and the same on the board as here.
+        </p>
+        <ul class="changes">
+          <li>
+            <strong>Only your PIN opens it.</strong> There is no master code in
+            the sketch, so reading the source does not open anyone's safe.
+          </li>
+          <li>
+            <strong>Changing the PIN needs the PIN.</strong> A asks for the
+            current PIN, then the new one twice, and a wrong current PIN counts
+            as a failed try.
+          </li>
+          <li>
+            <strong>Pulling the plug does not reset the tries.</strong> The PIN,
+            silent mode, and wrong tries are saved in EEPROM with a checksum, so
+            a power cut cannot end a lockout.
+          </li>
+          <li>
+            <strong>It knows when you are there.</strong> An HC-SR04 ultrasonic
+            sensor wakes the screen and the keypad when someone comes within 80
+            cm. 3 seconds after they leave, both sleep and anything half-typed
+            is dropped. A safe left open beeps and blinks until someone comes
+            back. The lock button always works, so a broken sensor can never
+            keep the owner out.
+          </li>
+          <li>
+            <strong>Nothing waits.</strong> The loop never pauses: sounds queue,
+            messages expire on their own, and the sensor's echo is timed by an
+            interrupt, so no key press is ever missed.
+          </li>
+          <li>
+            <strong>21 signals on 20 pins.</strong> The interior light and the
+            green LED mean the same thing, so they share D0, and the sensor's
+            trigger rides the same line. Its pings are 10 µs pulses up, or dips
+            down while the safe is open, far too short to see.
+          </li>
+        </ul>
+      </section>
+
+      <!-- ========== BUILD IT ========== -->
+      <section class="story" aria-labelledby="build-title">
+        <h2 id="build-title">Build it</h2>
+        <p>
+          Everything is on an Arduino Uno and one breadboard. Choose a part on
+          the
+          <button type="button" class="text-button" data-view="circuit">
+            circuit view
+          </button>
+          to see its role and wiring, or follow the table.
+        </p>
+        <div class="table-wrap">
+          <table class="wiring" id="wiring">
+            <caption class="visually-hidden">
+              Parts and their connections
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Part</th>
+                <th scope="col">Connections</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <h3>In Tinkercad</h3>
+        <ol class="steps">
+          <li>
+            Open the
+            <a href="https://www.tinkercad.com/things/51fdZuPJhyM-brasslock"
+              >BrassLock circuit in Tinkercad</a
+            >
+            and choose Copy and Tinker for your own copy. The code is already in
+            it.
+          </li>
+          <li>Start the simulation and enter 1234 on the keypad.</li>
+          <li>
+            While it runs, click the distance sensor and drag its target within
+            80 cm before you type: with nobody near, the keypad is off. Drag it
+            away while the safe is open to hear the left-open alarm.
+          </li>
+          <li>
+            The screen shows the temperature while the safe is open. Click the
+            TMP36 and move its slider to change what it reads. Tinkercad starts
+            it at room temperature, so the number stays put until you do.
+          </li>
+          <li>
+            To try a change, edit the files in <code>firmware/brasslock/</code>,
+            run <code>npm run build:firmware</code>, and paste
+            <a
+              href="https://github.com/nitzanm23/brasslock/blob/main/tinkercad/brasslock/brasslock.ino"
+              >tinkercad/brasslock/brasslock.ino</a
+            >
+            into Code, then Text.
+          </li>
+        </ol>
+        <figure class="snapshot">
+          <img
+            src="./tinkercad.webp"
+            srcset="./tinkercad-640.webp 640w, ./tinkercad.webp 868w"
+            sizes="(min-width: 760px) 640px, calc(100vw - 32px)"
+            width="868"
+            height="721"
+            loading="lazy"
+            decoding="async"
+            alt="The BrassLock circuit in Tinkercad: an Arduino Uno and a breadboard wired to the keypad, the LCD showing Enter your PIN, the servo, the bulb, the LEDs, the buzzer, the TMP36, the lock button, and the HC-SR04"
+          />
+          <figcaption>
+            The same circuit in Tinkercad, running this firmware.
+          </figcaption>
+        </figure>
+      </section>
+    </main>
+
+    <!-- ========== FOOTER ========== -->
+    <footer class="footer">
+      <p>Arduino project · Portfolio demonstration</p>
+      <p>
+        &copy; <span data-year>2026</span> BrassLock. Built by
+        <a
+          class="footer-credit"
+          href="https://nm-dev.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          ><svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m18 16 4-4-4-4" />
+            <path d="m6 8-4 4 4 4" />
+            <path d="m14.5 4-5 16" /></svg
+          >&nbsp;NM Dev.</a
+        >
+      </p>
+    </footer>
+
+    <!-- Project script (bundled by Vite) -->
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

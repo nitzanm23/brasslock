@@ -1,0 +1,5 @@
+# C++ style for the firmware (clang-format 18): Google's, at Prettier's 100 columns. Function
+# bodies always take their own lines, as in the rest of the sketch.
+BasedOnStyle: Google
+ColumnLimit: 100
+AllowShortFunctionsOnASingleLine: None

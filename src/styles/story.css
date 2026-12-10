@@ -1,0 +1,219 @@
+/**
+ * BrassLock: the story.
+ *
+ * The sections under the bench (one firmware in three places, what makes it a real safe, how to
+ * build it) and the footer. Text stays within a readable measure, left aligned.
+ */
+
+/* ========== SECTIONS ========== */
+.story {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 56px clamp(16px, 4vw, 40px);
+  border-top: 1px solid var(--line);
+}
+
+.story > * {
+  max-width: 72ch;
+}
+
+.story h2 {
+  font-size: var(--step-2);
+  color: var(--brass);
+}
+
+.story h3 {
+  margin-top: 36px;
+  font-size: var(--step-1);
+}
+
+.story > p {
+  margin-top: 14px;
+  color: var(--muted);
+}
+
+/* ========== THREE PLACES ========== */
+.places {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  max-width: none;
+  margin: 28px 0 0;
+}
+
+.places div {
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--enamel-raised);
+}
+
+.places dt {
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  font-weight: 600;
+}
+
+.places dd {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+/* Long file paths wrap on narrow screens instead of widening the page */
+.story code {
+  overflow-wrap: anywhere;
+}
+
+/* ========== BUILT LIKE A REAL SAFE ========== */
+.changes {
+  display: grid;
+  gap: 14px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.changes li {
+  padding-left: 18px;
+  border-left: 2px solid var(--brass-deep);
+  color: var(--muted);
+}
+
+.changes strong {
+  display: block;
+  color: var(--ink);
+}
+
+/* ========== BUILD IT ========== */
+.text-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brass);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+.table-wrap {
+  max-width: none;
+  margin-top: 24px;
+  overflow-x: auto;
+}
+
+.wiring {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  font-size: 0.94rem;
+}
+
+.wiring th,
+.wiring td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.wiring thead th {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.wiring tbody th {
+  width: 30%;
+  font-weight: 600;
+}
+
+.wiring ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wiring li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.wiring .swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.steps {
+  margin: 14px 0 0;
+  padding-left: 1.3em;
+  color: var(--muted);
+}
+
+.steps li + li {
+  margin-top: 6px;
+}
+
+/* The Tinkercad circuit, framed like a print on the enamel */
+.snapshot {
+  max-width: 640px;
+  margin: 24px 0 0;
+}
+
+.snapshot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: #f4f5f6;
+}
+
+.snapshot figcaption {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* ========== FOOTER ========== */
+.footer {
+  padding: 28px clamp(16px, 4vw, 40px) 40px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.footer p + p {
+  margin-top: 4px;
+}
+
+.footer-credit {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.footer-credit svg {
+  width: 1.05em;
+  height: 1.05em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ========== NARROW SCREENS ========== */
+@media (max-width: 860px) {
+  .places {
+    grid-template-columns: 1fr;
+  }
+}
