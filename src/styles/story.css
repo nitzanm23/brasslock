@@ -169,6 +169,8 @@
   display: block;
   width: 100%;
   height: auto;
+  /* Matches the width and height attributes. Chrome wants a set ratio on a lazy image */
+  aspect-ratio: 868 / 721;
   border: 1px solid var(--line);
   border-radius: var(--radius-m);
   background: #f4f5f6;
