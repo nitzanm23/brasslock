@@ -1,17 +1,16 @@
 /**
  * BrassLock: the device.
  *
- * The safe's firmware, running. It loads brasslock.wasm (the controller and display compiled from
- * firmware/ with clang) and plays the part of the hardware around it: it passes on key presses and
- * the lock button, keeps a millis() clock, sets the temperature sensor's analog reading, pings the
- * distance sensor as the sketch does, keeps the 10-byte EEPROM in localStorage, and reads back what
- * the safe shows. The page never decides anything about the safe. Every screen, light, and sound
- * comes from the firmware.
+ * The safe's Arduino sketch, running. It loads brasslock.wasm (firmware/brasslock/brasslock.ino and
+ * the emulator in firmware/emulator/, compiled with clang) and stands in for the world around the
+ * board: it presses keys and the lock button, keeps the clock, sets how warm the safe is and how far
+ * away someone stands, keeps the EEPROM in localStorage, and reads back what the board shows. The
+ * page never decides anything about the safe. Every screen, light, and sound comes from the sketch.
  */
 
 import { COLUMNS } from "./lcd";
 
-/** The controller's modes and messages, in the order of the enums in controller.h. */
+/** The sketch's modes and messages, in the order of its MODE_ and MESSAGE_ constants. */
 export const MODES = [
   "locked",
   "open",
@@ -39,9 +38,11 @@ export type Message = (typeof MESSAGES)[number];
 export interface Snapshot {
   /** The two LCD lines as HD44780 character codes. */
   lcd: [Uint8Array, Uint8Array];
+  /** The LCD's eight custom characters (codes 0-7), eight rows of five dots each. */
+  customChars: Uint8Array;
   /** The LCD's backlight: off while nobody is at a locked safe. */
   backlight: boolean;
-  /** Someone is at the safe, so the keypad works (controller.h explains how the safe knows). */
+  /** Someone is at the safe, so the keypad works (the sketch explains how it knows). */
   present: boolean;
   redLed: boolean;
   /** The green LED and the interior light share D0, so they are always on together. */
@@ -65,28 +66,31 @@ export interface Snapshot {
 /** The keys on the 4x4 keypad. */
 export const KEYS = "123A456B789C*0#D";
 
-/** localStorage key for the safe's EEPROM: its 10-byte settings record as hex. */
+/** localStorage key for the safe's EEPROM: the sketch's 10-byte settings record as hex. */
 export const EEPROM_KEY = "brasslock:eeprom:v1";
+/** The sketch keeps its settings in the first 10 bytes of the EEPROM. */
 const RECORD_SIZE = 10;
-const OUTPUT_SIZE = 48;
-/** The sketch pings the distance sensor this often. */
-const PING_EVERY_MS = 100;
+const OUTPUT_SIZE = 112;
 /** The HC-SR04 measures up to about 4 m. Farther, it reports nothing. */
 export const SENSOR_RANGE_CM = 400;
+/** How long a press of the lock button is held: longer than the sketch's 30 ms debounce. */
+const BUTTON_HOLD_MS = 40;
+/** The sketch averages its last eight temperature readings. */
+const TEMPERATURE_READINGS = 8;
 
 interface Exports {
   memory: WebAssembly.Memory;
   bl_eeprom(): number;
-  bl_output(): number;
-  bl_begin(now: number): void;
-  bl_key(code: number, now: number): void;
-  bl_lock_button(now: number): void;
-  bl_sensor(reading: number): void;
-  bl_distance(cm: number, now: number): void;
-  bl_tick(now: number): void;
-  bl_save(): number;
+  bl_eeprom_written(): number;
+  bl_power_on(): void;
+  bl_run(ms: number): void;
+  bl_key(code: number): void;
+  bl_button(pressed: number): void;
+  bl_temperature(reading: number): void;
+  bl_distance(cm: number): void;
   bl_tone(): number;
-  bl_render(now: number): void;
+  bl_output(): number;
+  bl_read(): void;
 }
 
 type Store = Pick<Storage, "getItem" | "setItem" | "removeItem">;
@@ -116,21 +120,23 @@ export class Device {
   private readonly storage: Store | null;
   private readonly clock: () => number;
   private readonly onTone: (hz: number, ms: number) => void;
+  /** The board's memory as it was before the sketch ever ran, to start it fresh at power-on. */
+  private readonly freshMemory: Uint8Array;
   /** The clock reading at power-on, so millis() starts from 0 like a board's. */
   private start = 0;
-  /** Time moved forward by the page's "skip ahead" control. */
-  private skipped = 0;
+  /** Time the board ran ahead of the clock: skipped ahead, or spent holding the lock button. */
+  private ahead = 0;
+  private temperature = tmp36Reading(22);
   /** How far away someone is, in centimeters, or null when nobody is in range. */
   private distanceCm: number | null = 50;
-  private lastPing = -Infinity;
 
   constructor(instance: WebAssembly.Instance, options: DeviceOptions = {}) {
     this.api = instance.exports as unknown as Exports;
+    this.freshMemory = new Uint8Array(this.api.memory.buffer).slice();
     this.storage =
       options.storage === undefined ? safeStorage() : options.storage;
     this.clock = options.clock ?? (() => performance.now());
     this.onTone = options.onTone ?? (() => {});
-    this.setTemperature(22);
     this.powerOn();
   }
 
@@ -154,24 +160,37 @@ export class Device {
 
   /** Milliseconds since power-on, as millis() would return them (wrapping at 2^32). */
   millis(): number {
-    return (this.clock() - this.start + this.skipped) >>> 0;
+    return (this.clock() - this.start + this.ahead) >>> 0;
   }
 
   // --- Inputs ---
   key(key: string): void {
     if (key.length !== 1 || !KEYS.includes(key)) return;
-    this.api.bl_key(key.charCodeAt(0), this.millis());
+    this.api.bl_run(this.millis()); // catch up first, so the key lands now
+    this.api.bl_key(key.charCodeAt(0));
+    this.api.bl_run(this.millis());
     this.settle();
   }
 
+  /** Presses the lock button and lets go, holding it long enough to get past the debounce. */
   lockButton(): void {
-    this.api.bl_lock_button(this.millis());
+    this.api.bl_run(this.millis());
+    this.api.bl_button(1);
+    this.ahead += BUTTON_HOLD_MS;
+    this.api.bl_run(this.millis());
+    this.api.bl_button(0);
+    this.ahead += BUTTON_HOLD_MS;
+    this.api.bl_run(this.millis());
     this.settle();
   }
 
   /** Sets the temperature inside the safe, as the TMP36 would read it. */
   setTemperature(celsius: number): void {
-    this.api.bl_sensor(tmp36Reading(celsius));
+    this.temperature = tmp36Reading(celsius);
+    this.api.bl_temperature(this.temperature);
+    // The board runs loop() thousands of times a second, so the sketch's average catches up at once
+    for (let i = 0; i < TEMPERATURE_READINGS; i++)
+      this.api.bl_run(this.millis());
   }
 
   /**
@@ -180,13 +199,13 @@ export class Device {
    */
   setDistance(cm: number | null): void {
     this.distanceCm = cm;
-    this.lastPing = -Infinity; // the next loop pass pings at once, as a moving person would be seen
+    this.api.bl_distance(this.sensorCm());
     this.update();
   }
 
   /** Moves the clock forward, to see a lockout end or the open-door reminder without waiting. */
   skip(ms: number): void {
-    this.skipped += ms;
+    this.ahead += ms;
     this.update();
   }
 
@@ -197,70 +216,70 @@ export class Device {
     } catch {
       // Storage blocked: the reset still applies to this visit
     }
-    const eeprom = this.bytes(this.api.bl_eeprom(), RECORD_SIZE);
-    eeprom.fill(0xff); // an erased EEPROM reads as 0xFF
-    this.skipped = 0;
+    this.ahead = 0;
     this.powerOn();
   }
 
   // --- The loop ---
-  /** One pass of the firmware's loop: timers, sounds, and saving. Returns what it shows. */
+  /** Runs the sketch up to now and returns what the board shows. */
   update(): Snapshot {
-    const now = this.millis();
-    this.ping(now);
-    this.api.bl_tick(now);
+    this.api.bl_run(this.millis());
     this.settle();
     return this.snapshot();
   }
 
-  /** What the safe shows now. */
+  /** What the board shows now. */
   snapshot(): Snapshot {
-    this.api.bl_render(this.millis());
+    this.api.bl_read();
     const out = this.bytes(this.api.bl_output(), OUTPUT_SIZE);
+    const triesLit = out[35] ?? 0;
     return {
       lcd: [out.slice(0, COLUMNS), out.slice(COLUMNS, COLUMNS * 2)],
+      customChars: out.slice(48, 112),
       backlight: out[32] === 1,
       redLed: out[33] === 1,
       greenLed: out[34] === 1,
       light: out[34] === 1,
-      triesLit: out[35] ?? 0,
+      triesLit,
       servo: out[36] ?? 0,
       mode: MODES[out[37] ?? 0] ?? "locked",
       message: MESSAGES[out[38] ?? 0] ?? "none",
-      triesLeft: out[39] ?? 0,
-      silent: out[40] === 1,
-      entered: out[41] ?? 0,
-      lockoutLeft: out[42] ?? 0,
-      pin: String.fromCharCode(...out.slice(43, 47)),
-      present: out[47] === 1,
+      // The try LEDs show the tries left
+      triesLeft: triesLit,
+      silent: out[39] === 1,
+      entered: out[40] ?? 0,
+      lockoutLeft: out[41] ?? 0,
+      pin: String.fromCharCode(...out.slice(42, 46)),
+      present: out[46] === 1,
     };
   }
 
   // --- Inside ---
-  /** Pings the distance sensor as the sketch does, every PING_EVERY_MS, open or closed. */
-  private ping(now: number): void {
-    if (now - this.lastPing < PING_EVERY_MS) return;
-    this.lastPing = now;
+  /** The distance the sensor can measure, with 0 for nobody in range. */
+  private sensorCm(): number {
     const cm = this.distanceCm;
-    const inRange = cm !== null && cm > 0 && cm <= SENSOR_RANGE_CM;
-    this.api.bl_distance(inRange ? Math.round(cm) : 0, now);
+    return cm !== null && cm > 0 && cm <= SENSOR_RANGE_CM ? Math.round(cm) : 0;
   }
 
+  /** Switches the board on with fresh memory, as unplugging it would leave it. The EEPROM keeps
+   *  what localStorage saved, or reads as erased (0xFF). */
   private powerOn(): void {
-    const eeprom = this.bytes(this.api.bl_eeprom(), RECORD_SIZE);
+    new Uint8Array(this.api.memory.buffer).set(this.freshMemory);
+    const eeprom = this.bytes(this.api.bl_eeprom(), 1024);
+    eeprom.fill(0xff);
     const saved = this.read();
     if (saved) eeprom.set(saved);
-    else eeprom.fill(0xff);
+    this.api.bl_temperature(this.temperature);
+    this.api.bl_distance(this.sensorCm());
     this.start = this.clock();
-    this.lastPing = -Infinity;
-    this.api.bl_begin(this.millis());
+    this.api.bl_power_on();
   }
 
-  /** Plays waiting sounds and writes changed settings, as the sketch's loop does. */
+  /** Passes on the sounds the sketch played and saves the EEPROM after a write. */
   private settle(): void {
     for (let tone = this.api.bl_tone(); tone; tone = this.api.bl_tone())
       this.onTone(tone >>> 16, tone & 0xffff);
-    if (this.api.bl_save()) this.write();
+    if (this.api.bl_eeprom_written()) this.write();
   }
 
   private read(): Uint8Array | null {

@@ -46,8 +46,11 @@ async function safe(options: DeviceOptions = {}) {
 
 /** The LCD as two trimmed lines. */
 function screen(device: Device): [string, string] {
-  const { lcd } = device.update();
-  return [lineText(lcd[0]).trim(), lineText(lcd[1]).trim()];
+  const { lcd, customChars } = device.update();
+  return [
+    lineText(lcd[0], customChars).trim(),
+    lineText(lcd[1], customChars).trim(),
+  ];
 }
 
 /** Presses keys one after another, 200 ms apart. */
@@ -81,6 +84,7 @@ test("a new safe asks for its PIN and opens with 1234", async () => {
   assert.deepEqual(screen(device), ["Enter your PIN", "* * _ _"]);
 
   press(device, "34");
+  wait(device, 100); // the chime follows the last key beep, as the board plays one sound at a time
   const open = device.update();
   // 22 °C reads as 21.7: the converter measures in steps of 4.9 mV, about half a degree
   assert.deepEqual(screen(device), ["Safe open", "Inside 21.7°C"]);
@@ -322,6 +326,7 @@ test("whoever leaves halfway loses what they typed", async () => {
 test("a safe left open raises an alarm until someone comes back", async () => {
   const device = await safe();
   press(device, "1234");
+  wait(device, 100); // let the opening chime finish
   tones = [];
   device.setDistance(null);
   wait(device, 2800);
@@ -426,7 +431,7 @@ test("a damaged or foreign record is ignored: the factory PIN applies", async ()
   press(first, "A123424682468");
   const record = storage.get(EEPROM_KEY)!;
 
-  // One bit off in the PIN: the CRC no longer matches
+  // One bit off in the PIN: the checksum no longer matches
   storage.set(
     EEPROM_KEY,
     record.replace(

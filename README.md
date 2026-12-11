@@ -6,7 +6,7 @@
 
   <h1>🔐 BrassLock</h1>
 
-  <h3>An Arduino keypad safe whose own C++ firmware runs in the browser through WebAssembly, with a 3D safe and an interactive circuit, built with Three.js and TypeScript.</h3>
+  <h3>An Arduino keypad safe whose own sketch runs in the browser through WebAssembly, with a 3D safe and an interactive circuit, built with Three.js and TypeScript.</h3>
 
   <p>
     <a href="https://nitzanm23.github.io/brasslock/">
@@ -16,7 +16,7 @@
 
   <p>
     <img src="https://img.shields.io/badge/Arduino-00878F?logo=arduino&logoColor=white" alt="Arduino" />
-    <img src="https://img.shields.io/badge/C++11-00599C?logo=cplusplus&logoColor=white" alt="C++11" />
+    <img src="https://img.shields.io/badge/C++-00599C?logo=cplusplus&logoColor=white" alt="C++" />
     <img src="https://img.shields.io/badge/WebAssembly-654FF0?logo=webassembly&logoColor=white" alt="WebAssembly" />
     <img src="https://img.shields.io/badge/Three.js-000000?logo=threedotjs&logoColor=white" alt="Three.js" />
     <img src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white" alt="TypeScript" />
@@ -38,9 +38,9 @@
 
 ## 🎯 Overview
 
-**BrassLock** is an Arduino Uno keypad safe that anyone can try without the hardware. The page runs the **same C++ firmware** that goes on the board: clang compiles it to an 8.4 KB WebAssembly module, and the page stands in for the keypad, the two sensors, the EEPROM, and the speaker. Every line on the LCD and every beep comes from that code.
+**BrassLock** is an Arduino Uno keypad safe that anyone can try without the hardware. The page runs the **same Arduino sketch** that goes on the board: clang compiles it, together with a small emulator of the Arduino core and libraries, to a 14.5 KB WebAssembly module, and the page stands in for the keypad, the two sensors, the EEPROM, and the speaker. Every line on the LCD and every beep comes from that sketch.
 
-Around it is a 3D safe you open with the keypad, and a 3D model of its circuit: choose any of its 12 parts to see what it does and where each wire goes. The same firmware runs in a [public Tinkercad circuit](https://www.tinkercad.com/things/51fdZuPJhyM-brasslock), and CI compiles it for a real Uno on every push.
+Around it is a 3D safe you open with the keypad, and a 3D model of its circuit: choose any of its 12 parts to see what it does and where each wire goes. The same sketch runs in a [public Tinkercad circuit](https://www.tinkercad.com/things/51fdZuPJhyM-brasslock), and CI compiles it for a real Uno on every push.
 
 > **Scope:** A portfolio demonstration. The Arduino sketch is meant for real hardware and is compiled in CI, but this repository does not ship a board. The PIN is `1234` until you change it. The browser version saves its EEPROM in `localStorage` on your device.
 
@@ -59,12 +59,12 @@ Around it is a 3D safe you open with the keypad, and a 3D model of its circuit: 
 
 ## ✨ Features
 
-- **The real firmware, live:** The C++ state machine from the Arduino runs in the page through WebAssembly. TypeScript only passes inputs in and draws the outputs.
+- **The real sketch, live:** The Arduino sketch runs unchanged in the page through WebAssembly, on an emulated Uno. TypeScript only passes inputs in and draws the outputs.
 - **A 3D safe:** Enamel, brass, and a working door. Bolts retract before the door swings, keys press in 3D as you type, and inside are gold bars, a ring in its box, banknotes, coins, a sealed envelope, and a pocket watch set to the moment the safe was opened.
 - **A safe that knows you are there:** An HC-SR04 ultrasonic sensor on the door wakes the LCD and the keypad when someone comes within 80 cm. 3 seconds after they leave, both sleep and anything half-typed is dropped. A safe left open shows "Safe left open", blinks its red LED, and beeps every 4 seconds until someone comes back. The lock button always works, so a broken sensor can never keep the owner out.
 - **A 3D circuit you can read:** All 12 parts on a breadboard, every wire colored by what it carries (5 V, ground, keypad rows and columns, I2C, signals). Choosing a part highlights it, dims the other wires, and flies the camera closer. **Whole circuit**, or a click on the empty mat, returns to the overview.
 - **Free camera:** Drag to turn, right-drag, Shift-drag, or two fingers to move, scroll or pinch to zoom, and **Reset view** to return. The view stays near the model, so it is never lost.
-- **A faithful device panel:** A 16x2 LCD drawn with the HD44780's dot-matrix font (dark when its backlight sleeps), the red, green, and try LEDs, the 4x4 keypad, and the lock button. The PIN hint follows the PIN saved in the firmware.
+- **A faithful device panel:** A 16x2 LCD drawn with the HD44780's dot-matrix font (dark when its backlight sleeps), the red, green, and try LEDs, the 4x4 keypad, and the lock button. The PIN hint follows the PIN saved in the sketch's EEPROM.
 - **A bench for the world around it:** Move someone toward or away from the safe, set the temperature the sensor reads, skip ahead a minute to test the lockout or the open-door reminder, mute the speaker, or reset to factory settings.
 - **Accessible controls:** Full keyboard use (Backspace for C, Escape for \*), screen-reader announcements in words rather than stars, key names that match their labels, visible focus, and reduced motion respected.
 
@@ -72,15 +72,16 @@ Around it is a 3D safe you open with the keypad, and a 3D model of its circuit: 
 
 ## 🧠 Technical Highlights
 
-- **One source of truth for the logic:** `controller.h` holds the safe's rules with no hardware in them, and `display.h` turns its state into a frame (two LCD lines, the backlight, LEDs, servo angle). The sketch, the WebAssembly module, and the Tinkercad file all use these same files, so a fix reaches all three.
-- **Freestanding C++11:** The firmware uses no standard library, so the same code compiles for the 8-bit AVR and for `wasm32` (`clang --target=wasm32 -nostdlib -ffreestanding`). A small bridge exports plain functions and one output buffer, with no Emscripten runtime.
+- **One sketch, three places:** `brasslock.ino` is a plain Arduino sketch in one file, with `setup()`, `loop()`, functions, and `millis()`. The same file goes on the Uno, is pasted into Tinkercad as it is, and compiles to WebAssembly for the page, so a fix reaches all three.
+- **An emulated Uno for the browser:** `firmware/emulator/` stands in for `Arduino.h` and the five libraries, and plays the parts around the board: the pins and the clock, the interrupt on D3, the LCD's memory, the HC-SR04 answering each ping, the lock button, and the TMP36. It runs `loop()` once per simulated millisecond. It is not part of the safe. It only lets the sketch run unchanged.
+- **No runtime:** clang compiles the sketch and the emulator for `wasm32` as GNU C++11, like the Arduino AVR core, with no standard library and no Emscripten runtime (`-nostdlib -ffreestanding`).
 - **21 signals on 20 pins:** The Uno has 20 I/O pins and the safe needs 21 signals. The interior light and the green LED mean the same thing, so they share D0, and the sensor's TRIG rides that line too. The sensor pings when TRIG falls after 10 µs high, so the sketch sends a 10 µs pulse up while D0 is low and a 10 µs dip down while it is high. Both are far too short to see. ECHO takes D3, freed by the green LED.
 - **Never blocking:** The sketch has no `delay()`. ECHO is timed by interrupt INT1 on D3, sounds wait in a short queue, and messages expire on their own, so a key is never missed.
-- **Saved safely:** The PIN, silent mode, and failed tries are stored as a 10-byte EEPROM record with a version and a CRC-8, written only where bytes changed. A damaged or foreign record is ignored, and a lockout survives a power cut.
+- **Saved safely:** The PIN, silent mode, and failed tries are stored as a 10-byte EEPROM record with a version and a checksum, written only where bytes changed. A damaged or foreign record is ignored, and a lockout survives a power cut.
 - **Honest sensor math:** The TMP36 reading uses integer math in tenths of a degree, with the 10-bit converter's steps, so 22 °C reads 21.7 °C exactly as on the board. Distance is the echo's length divided by 58 µs per centimeter.
-- **Tinkercad-ready by construction:** Tinkercad accepts only the headers of its own libraries, so the one-file sketch drops the include guards and `<stdint.h>` and keeps exactly five includes. Tinkercad also writes a declaration for every function body it finds at the top of the file, before the firmware's types exist, so member functions are defined outside their classes and no free function takes one of those types. Tests enforce both rules, and CI compiles that very file for the Uno.
-- **The LCD's degree sign everywhere:** The HD44780's degree sign (`0xDF`) exists only in its common character ROM, so the sketch stores it as a custom character, which looks the same on any LCD and in Tinkercad.
-- **Generated files kept honest:** The `.wasm` and the Tinkercad file are committed so the site builds without clang. CI rebuilds both from the C++ sources, byte for byte, and fails if they differ.
+- **Tinkercad-ready as it is:** Tinkercad accepts only the headers of its own libraries, and writes a declaration for every function at the top of the file, before anything else. The sketch includes exactly the five libraries and declares no types of its own, so it pastes in unchanged. A test enforces both, and CI compiles the same file for the Uno.
+- **The LCD's degree sign everywhere:** The HD44780's degree sign (`0xDF`) exists only in its common character ROM, so the sketch stores it as a custom character, which looks the same on any LCD, in Tinkercad, and on the page.
+- **The generated file kept honest:** The `.wasm` is committed so the site builds without clang. CI rebuilds it from the sketch and the emulator, byte for byte, and fails if it differs.
 - **The 3D view stays light:** Three.js loads in its own chunk at the first sign of a visitor (a pointer, touch, key, scroll, or focus). Until then a render of the same safe (a portrait one on phones) holds the stage, and the controls already run it. Frames render only when something moves, and shaders compile in parallel where the browser supports it. Lighthouse scores 99 to 100 in every category. Without WebGL, the controls still run the safe.
 
 ---
@@ -89,13 +90,10 @@ Around it is a 3D safe you open with the keypad, and a 3D model of its circuit: 
 
 ```mermaid
 flowchart LR
-    subgraph firmware["firmware/brasslock (C++11)"]
-        controller["controller.h<br/>rules and state"] --> display["display.h<br/>LCD, backlight, LEDs, servo"]
-        settings["settings.h<br/>EEPROM record + CRC-8"] --> controller
-    end
-    firmware --> sketch["brasslock.ino<br/>Arduino Uno I/O"]
-    firmware --> wasm["wasm/bridge.cpp<br/>→ brasslock.wasm"]
-    firmware --> tinkercad["tinkercad/brasslock<br/>one file"]
+    sketch["firmware/brasslock/brasslock.ino<br/>the Arduino sketch"] --> uno["Arduino Uno"]
+    sketch --> tinkercad["Tinkercad<br/>pasted as it is"]
+    sketch --> wasm["brasslock.wasm"]
+    emulator["firmware/emulator<br/>Arduino core, libraries, parts"] --> wasm
     wasm --> device["src/firmware/device.ts<br/>clock, storage, sensors"]
     device --> panel["src/ui/panel.ts<br/>LCD, LEDs, keypad"]
     device --> stage["src/scene/*<br/>3D safe and circuit"]
@@ -103,15 +101,14 @@ flowchart LR
     parts --> circuitUi["src/ui/circuit.ts<br/>inspector, Build it table"]
 ```
 
-| Part                    | Responsibility                                                                      | Runs on           |
-| ----------------------- | ----------------------------------------------------------------------------------- | ----------------- |
-| `firmware/brasslock/`   | The safe's rules, the screen and LED frame, the EEPROM record, the pins, the sketch | Arduino Uno, wasm |
-| `firmware/wasm/`        | Exports the controller to WebAssembly with one shared output buffer                 | Browser           |
-| `tinkercad/brasslock/`  | The whole sketch in one file, generated, for Tinkercad's single-file editor         | Tinkercad, CI     |
-| `src/firmware/`         | Loads the module, feeds it time, keys, and both sensors. Draws the dot-matrix LCD   | Browser           |
-| `src/circuit/`          | Every part, its role, and its connections. Checked against `pins.h` in tests        | Browser, tests    |
-| `src/scene/`            | The Three.js stage, the safe model, the circuit model, and the shared LED colors    | Browser (lazy)    |
-| `src/ui/`, `src/audio/` | The device panel, the circuit inspector, and the buzzer sound                       | Browser           |
+| Part                    | Responsibility                                                                         | Runs on                      |
+| ----------------------- | -------------------------------------------------------------------------------------- | ---------------------------- |
+| `firmware/brasslock/`   | The Arduino sketch: the safe's rules, the screen, the sensors, the EEPROM, the pins    | Arduino Uno, Tinkercad, wasm |
+| `firmware/emulator/`    | `Arduino.h`, the five libraries, and the parts around the board, for the browser build | Browser                      |
+| `src/firmware/`         | Loads the module, feeds it time, keys, and both sensors. Draws the dot-matrix LCD      | Browser                      |
+| `src/circuit/`          | Every part, its role, and its connections. Checked against the sketch's pins in tests  | Browser, tests               |
+| `src/scene/`            | The Three.js stage, the safe model, the circuit model, and the shared LED colors       | Browser (lazy)               |
+| `src/ui/`, `src/audio/` | The device panel, the circuit inspector, and the buzzer sound                          | Browser                      |
 
 ---
 
@@ -137,27 +134,27 @@ The same table, part by part, is on the page under **Build it**, generated from 
 
 ## 🧪 Testing
 
-The project has **45 tests** written with [Vitest](https://vitest.dev/). They run the compiled `brasslock.wasm` itself, so they test the firmware that ships, not a copy of it:
+The project has **44 tests** written with [Vitest](https://vitest.dev/). They run the compiled `brasslock.wasm` itself, so they test the sketch that ships, not a copy of it:
 
 ```bash
 npm test
 ```
 
-| File                     | What it checks                                                                                                                                                                                                                                                                                |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tests/firmware.test.ts` | The firmware through WebAssembly: opening, locking, the lockout and its countdown, PIN changes, timeouts, silent mode, reminders, the TMP36, the distance sensor (the screen and keypad waking and sleeping, the left-open alarm, the lock button as a backup), EEPROM records, factory reset |
-| `tests/circuit.test.ts`  | The 3D circuit's pins match `pins.h`, all 20 Uno pins are used and only D0 is shared, every connection is real, and the Tinkercad file is up to date, includes only Tinkercad's libraries, and survives Tinkercad's function declarations                                                     |
-| `tests/page.test.ts`     | The real page in a simulated browser ([happy-dom](https://github.com/capricorn86/happy-dom)): the keypad and keyboard, screen-reader text, LEDs, the PIN hint, the bench tools, the keypad turning off with nobody near, the circuit inspector, the wiring table, and metadata                |
+| File                     | What it checks                                                                                                                                                                                                                                                                              |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tests/firmware.test.ts` | The sketch through WebAssembly: opening, locking, the lockout and its countdown, PIN changes, timeouts, silent mode, reminders, the TMP36, the distance sensor (the screen and keypad waking and sleeping, the left-open alarm, the lock button as a backup), EEPROM records, factory reset |
+| `tests/circuit.test.ts`  | The 3D circuit's pins match the sketch, all 20 Uno pins are used and only D0 is shared, every connection is real, and the sketch stays one file with only Tinkercad's libraries and no types of its own                                                                                     |
+| `tests/page.test.ts`     | The real page in a simulated browser ([happy-dom](https://github.com/capricorn86/happy-dom)): the keypad and keyboard, screen-reader text, LEDs, the PIN hint, the bench tools, the keypad turning off with nobody near, the circuit inspector, the wiring table, and metadata              |
 
-`npm run check` runs the type check, ESLint, Prettier, and the tests together. CI also compiles both sketches for the Arduino Uno, checks the C++ with `clang-format`, and rebuilds the generated files. The built page was checked in Chrome from 320 px to 1440 px, with `html-validate`, and with Lighthouse.
+`npm run check` runs the type check, ESLint, Prettier, and the tests together. CI also compiles the sketch for the Arduino Uno, checks the C++ with `clang-format`, and rebuilds the WebAssembly module. The built page was checked in Chrome from 320 px to 1440 px, with `html-validate`, and with Lighthouse.
 
 ---
 
 ## 🧰 Tech Stack
 
-- **Arduino Uno** firmware in **C++11**, with the Keypad, LiquidCrystal I2C, Servo, Wire, and EEPROM libraries
+- **Arduino Uno** sketch in Arduino C++, with the Keypad, LiquidCrystal I2C, Servo, Wire, and EEPROM libraries
 - **Parts:** 4x4 keypad, 16x2 I2C LCD, micro servo, HC-SR04 ultrasonic sensor, TMP36, piezo buzzer, LEDs, a push button, and a bulb with an NPN transistor
-- **clang + wasm-ld** to build the WebAssembly module, with no Emscripten runtime
+- **clang + wasm-ld** to build the WebAssembly module from the sketch and a small Arduino emulator, with no Emscripten runtime
 - **TypeScript 6.0 (strict)** and **Vite 8**, with no UI framework
 - **Three.js 0.187:** the 3D safe and circuit, OrbitControls, RoomEnvironment lighting
 - **Web APIs:** WebAssembly, Canvas 2D for the LCD and the watch face, Web Audio for the buzzer, `localStorage` for the EEPROM
@@ -174,9 +171,8 @@ npm test
 brasslock/
 ├── index.html              # the page: masthead, 3D stage, device panel, and the story sections
 ├── firmware/
-│   ├── brasslock/          # the Arduino sketch and its headers: pins, settings, controller, display
-│   └── wasm/bridge.cpp     # WebAssembly exports for the browser
-├── tinkercad/brasslock/    # generated: the whole firmware in one file for Tinkercad
+│   ├── brasslock/          # the Arduino sketch, one file
+│   └── emulator/           # Arduino.h, the libraries, and the parts, for the browser build
 ├── src/
 │   ├── main.ts             # entry point: starts the firmware, the panel, and later the 3D stage
 │   ├── firmware/           # brasslock.wasm (generated), the device wrapper, the LCD renderer
@@ -185,11 +181,11 @@ brasslock/
 │   ├── ui/                 # device panel and circuit inspector
 │   ├── audio/              # buzzer sound
 │   └── styles/             # tokens, base, bench, story sections
-├── scripts/                # build-firmware.mjs (wasm + Tinkercad file), verify-build.mjs
+├── scripts/                # build-firmware.mjs (the WebAssembly module), verify-build.mjs
 ├── tests/                  # firmware, circuit, and page tests
 ├── public/                 # logo, icons, posters, social preview, manifest, sitemap
 ├── docs/                   # README screenshots, demo GIF, signatures
-├── .clang-format           # C++ style for the firmware
+├── .clang-format           # C++ style for the sketch and the emulator
 └── .github/                # CI workflow, Dependabot, html-validate and Lighthouse settings
 ```
 
@@ -208,15 +204,15 @@ npm run dev
 
 Then open the address Vite prints (usually `http://localhost:5173`).
 
-| Command                  | Purpose                                                                   |
-| ------------------------ | ------------------------------------------------------------------------- |
-| `npm run dev`            | Development server with hot reload                                        |
-| `npm test`               | Run the test suite once                                                   |
-| `npm run check`          | Type check, ESLint, Prettier check, and tests                             |
-| `npm run build`          | Type check, production build to `dist/`, and build verification           |
-| `npm run build:firmware` | Rebuild `brasslock.wasm` and the Tinkercad file (needs clang and wasm-ld) |
-| `npm run preview`        | Serve the production build                                                |
-| `npm run format`         | Format every file with Prettier                                           |
+| Command                  | Purpose                                                            |
+| ------------------------ | ------------------------------------------------------------------ |
+| `npm run dev`            | Development server with hot reload                                 |
+| `npm test`               | Run the test suite once                                            |
+| `npm run check`          | Type check, ESLint, Prettier check, and tests                      |
+| `npm run build`          | Type check, production build to `dist/`, and build verification    |
+| `npm run build:firmware` | Rebuild `brasslock.wasm` from the sketch (needs clang and wasm-ld) |
+| `npm run preview`        | Serve the production build                                         |
+| `npm run format`         | Format every file with Prettier                                    |
 
 ### In Tinkercad
 
@@ -229,7 +225,7 @@ Open the [BrassLock circuit](https://www.tinkercad.com/things/51fdZuPJhyM-brassl
   <img src="./docs/screenshots/tinkercad.png" alt="The BrassLock circuit in Tinkercad: an Arduino Uno and a breadboard wired to the keypad, the LCD showing Enter your PIN, the servo, the bulb, the LEDs, the buzzer, the TMP36, the lock button, and the HC-SR04" width="70%" />
 </p>
 
-After changing the firmware, run `npm run build:firmware` and paste [`tinkercad/brasslock/brasslock.ino`](tinkercad/brasslock/brasslock.ino) into **Code → Text**.
+After changing the sketch, paste [`firmware/brasslock/brasslock.ino`](firmware/brasslock/brasslock.ino) into **Code → Text** as it is.
 
 ### On a real Arduino Uno
 
@@ -241,7 +237,7 @@ D0 and D1 are also the USB serial pins, and the parts on D0 load the line the up
 
 ### CI & deployment
 
-Every push and pull request runs [`ci.yml`](.github/workflows/ci.yml) with three jobs: both sketches are compiled for `arduino:avr:uno`. The C++ formatting is checked and the WebAssembly and Tinkercad files are rebuilt with clang and compared with the committed ones. And the site runs `npm run check`, the production build with `DEPLOY_BASE=/brasslock/`, `html-validate`, and Lighthouse CI, which fails the run if Accessibility, Best Practices, or SEO drop below 95. Pushes to `main` that pass all three publish that same `dist/` folder to GitHub Pages. Dependabot opens grouped monthly updates for npm packages and the workflow's actions.
+Every push and pull request runs [`ci.yml`](.github/workflows/ci.yml) with three jobs: the sketch is compiled for `arduino:avr:uno`. The C++ formatting is checked and the WebAssembly module is rebuilt with clang and compared with the committed one. And the site runs `npm run check`, the production build with `DEPLOY_BASE=/brasslock/`, `html-validate`, and Lighthouse CI, which fails the run if Accessibility, Best Practices, or SEO drop below 95. Pushes to `main` that pass all three publish that same `dist/` folder to GitHub Pages. Dependabot opens grouped monthly updates for npm packages and the workflow's actions.
 
 ---
 

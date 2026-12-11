@@ -346,6 +346,7 @@ export async function createStage(
           lcdCanvas.width,
           lcdCanvas.height,
           lcdStyle(snapshot.backlight),
+          snapshot.customChars,
         );
         lcdTexture.needsUpdate = true;
         lastLcd = lcdKey;

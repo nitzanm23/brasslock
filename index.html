@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="en">
   <!--
-    BrassLock: an Arduino keypad safe that runs its own firmware in the page (portfolio demo).
+    BrassLock: an Arduino keypad safe that runs its own sketch in the page (portfolio demo).
     Sections: Masthead, Bench (the 3D view and the safe's controls), Three places, Built like a
       real safe, Build it, Footer.
-    src/main.ts starts the firmware (src/firmware/brasslock.wasm) and the 3D.
+    src/main.ts starts the sketch (src/firmware/brasslock.wasm) and the 3D.
   -->
 
   <head>
@@ -13,7 +13,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="BrassLock is an Arduino keypad safe whose own C++ firmware runs in your browser through WebAssembly: open it in 3D, inspect every part of its circuit, and build it in Tinkercad."
+      content="BrassLock is an Arduino keypad safe whose own Arduino sketch runs in your browser through WebAssembly: open it in 3D, inspect every part of its circuit, and build it in Tinkercad."
     />
     <meta name="author" content="NM Dev · Nitzan Mizrachi" />
     <meta name="theme-color" content="#0e1c17" />
@@ -79,8 +79,8 @@
         <div class="intro">
           <h1 id="title">BrassLock</h1>
           <p class="lede">
-            An Arduino keypad safe that runs its real firmware right here: the
-            C++ from the board, compiled to WebAssembly. Every line on its
+            An Arduino keypad safe that runs its real sketch right here: the
+            code from the board, compiled to WebAssembly. Every line on its
             screen and every beep comes from that code. The PIN is
             <span data-pin>1234</span>.
           </p>
@@ -248,37 +248,36 @@
 
       <!-- ========== THREE PLACES ========== -->
       <section class="story" aria-labelledby="places-title">
-        <h2 id="places-title">One firmware, three places</h2>
+        <h2 id="places-title">One sketch, three places</h2>
         <p>
-          The safe's rules live in one C++ controller with no hardware in it.
-          The Arduino sketch wraps it in the keypad, LCD, sensors, servo, and
-          buzzer. Compiled with clang, the same file becomes an 8.4 KB
-          WebAssembly module for this page, and a script folds everything into a
-          single sketch for Tinkercad, whose editor holds one file. A change to
-          the rules reaches all three.
+          The whole safe is one Arduino sketch: <code>setup()</code>,
+          <code>loop()</code>, and the keypad, LCD, sensors, servo, and buzzer.
+          The same file goes on the board, into Tinkercad, and into this page,
+          where clang compiles it with a small emulator of the Arduino and its
+          libraries to a 14.5 KB WebAssembly module. A change to the sketch
+          reaches all three.
         </p>
         <dl class="places">
           <div>
             <dt>On the Arduino Uno</dt>
             <dd>
-              <code>firmware/brasslock/</code>: the controller, the display, and
-              the sketch that reads the hardware. Compiled for the Uno in CI on
-              every push.
+              <code>firmware/brasslock/brasslock.ino</code>: the sketch.
+              Compiled for the Uno in CI on every push.
             </dd>
           </div>
           <div>
             <dt>In Tinkercad</dt>
             <dd>
-              <code>tinkercad/brasslock/brasslock.ino</code>: the same code in
-              one file, running in the public Tinkercad circuit.
+              The same file, pasted as it is, running in the public Tinkercad
+              circuit.
             </dd>
           </div>
           <div>
             <dt>In this page</dt>
             <dd>
-              <code>brasslock.wasm</code>: the controller and display, with the
-              page standing in for the keypad, both sensors, the EEPROM, and the
-              speaker. Automated tests drive it like a person would.
+              <code>brasslock.wasm</code>: the sketch on an emulated Uno, with
+              the page standing in for the keypad, both sensors, the EEPROM, and
+              the speaker. Automated tests drive it like a person would.
             </dd>
           </div>
         </dl>
@@ -288,7 +287,7 @@
       <section class="story" aria-labelledby="trust-title">
         <h2 id="trust-title">Built like a real safe</h2>
         <p>
-          A safe is only as good as its rules, so every rule is in the firmware,
+          A safe is only as good as its rules, so every rule is in the sketch,
           tested, and the same on the board as here.
         </p>
         <ul class="changes">
@@ -375,13 +374,12 @@
             it at room temperature, so the number stays put until you do.
           </li>
           <li>
-            To try a change, edit the files in <code>firmware/brasslock/</code>,
-            run <code>npm run build:firmware</code>, and paste
+            To try a change, edit
             <a
-              href="https://github.com/nitzanm23/brasslock/blob/main/tinkercad/brasslock/brasslock.ino"
-              >tinkercad/brasslock/brasslock.ino</a
+              href="https://github.com/nitzanm23/brasslock/blob/main/firmware/brasslock/brasslock.ino"
+              >firmware/brasslock/brasslock.ino</a
             >
-            into Code, then Text.
+            and paste it into Code, then Text, as it is.
           </li>
         </ol>
         <figure class="snapshot">
@@ -396,7 +394,7 @@
             alt="The BrassLock circuit in Tinkercad: an Arduino Uno and a breadboard wired to the keypad, the LCD showing Enter your PIN, the servo, the bulb, the LEDs, the buzzer, the TMP36, the lock button, and the HC-SR04"
           />
           <figcaption>
-            The same circuit in Tinkercad, running this firmware.
+            The same circuit in Tinkercad, running this sketch.
           </figcaption>
         </figure>
       </section>

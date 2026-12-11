@@ -29,25 +29,23 @@ env:
   DEPLOY_BASE: /brasslock/
 
 jobs:
-  # Both sketches are compiled for a real Arduino Uno: the source in firmware/brasslock and the
-  # one-file version pasted into Tinkercad, so a change that would not fit or not compile on the
-  # board, or in Tinkercad, fails here.
+  # The sketch is compiled for a real Arduino Uno, so a change that would not fit or not compile on
+  # the board fails here. Tinkercad runs the same file.
   arduino:
-    name: Compile the sketches for Arduino Uno
+    name: Compile the sketch for Arduino Uno
     runs-on: ubuntu-latest
     steps:
       - name: Check out the code
         uses: actions/checkout@v7
 
-      # Installs Arduino CLI and the AVR core, then compiles each sketch. The report in the log
-      # shows the flash and RAM each one uses.
+      # Installs Arduino CLI and the AVR core, then compiles the sketch. The report in the log shows
+      # the flash and RAM it uses.
       - name: Compile for arduino:avr:uno
         uses: arduino/compile-sketches@v1
         with:
           fqbn: arduino:avr:uno
           sketch-paths: |
             - firmware/brasslock
-            - tinkercad/brasslock
           libraries: |
             - name: Keypad
               version: 3.1.1
@@ -56,12 +54,11 @@ jobs:
             - name: Servo
           enable-warnings-report: true
 
-  # The two generated files (the WebAssembly the page runs and the single-file Tinkercad sketch)
-  # are committed so the site builds without clang. This job checks the C++ formatting, rebuilds
-  # both files from the C++ sources, and fails if either differs, so they can never drift from the
-  # firmware.
+  # The WebAssembly module the page runs is committed so the site builds without clang. This job
+  # checks the C++ formatting, rebuilds the module from the sketch and the emulator, and fails if it
+  # differs, so it can never drift from the sketch.
   firmware:
-    name: Check the C++ and rebuild the generated files
+    name: Check the C++ and rebuild the WebAssembly module
     # Pinned to the Ubuntu release whose clang 18 produced the committed .wasm, byte for byte
     runs-on: ubuntu-24.04
     steps:
@@ -78,13 +75,13 @@ jobs:
 
       # The C++ follows .clang-format, as the TypeScript follows Prettier
       - name: Check the C++ formatting
-        run: clang-format --dry-run --Werror firmware/brasslock/*.h firmware/brasslock/*.ino firmware/wasm/*.cpp
+        run: clang-format --dry-run --Werror firmware/brasslock/*.ino firmware/emulator/*.h firmware/emulator/*.cpp
 
-      - name: Rebuild the generated firmware files
+      - name: Rebuild the WebAssembly module
         run: npm run build:firmware
 
-      - name: Fail if they differ from the committed files
-        run: git diff --exit-code -- src/firmware/brasslock.wasm tinkercad/brasslock/brasslock.ino
+      - name: Fail if it differs from the committed file
+        run: git diff --exit-code -- src/firmware/brasslock.wasm
 
   validate:
     name: Check, build, validate HTML & Lighthouse
@@ -102,7 +99,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # Type check, ESLint, Prettier, and the tests (firmware, circuit, page). Any failure stops
+      # Type check, ESLint, Prettier, and the tests (sketch, circuit, page). Any failure stops
       # the deploy.
       - name: Run checks and tests
         run: npm run check

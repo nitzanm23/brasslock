@@ -146,10 +146,20 @@ export function createPanel(doc: Document, events: PanelEvents): Panel {
 
   return {
     show(s) {
-      const text = [lineText(s.lcd[0]), lineText(s.lcd[1])];
+      const text = [
+        lineText(s.lcd[0], s.customChars),
+        lineText(s.lcd[1], s.customChars),
+      ];
       const lcdKey = `${text.join("\n")}|${+s.backlight}`;
       if (lcdKey !== lastLcd && ctx) {
-        drawLcd(ctx, s.lcd, canvas.width, canvas.height, lcdStyle(s.backlight));
+        drawLcd(
+          ctx,
+          s.lcd,
+          canvas.width,
+          canvas.height,
+          lcdStyle(s.backlight),
+          s.customChars,
+        );
         lastLcd = lcdKey;
       }
 

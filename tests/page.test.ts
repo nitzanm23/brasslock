@@ -95,6 +95,8 @@ test("pressing 1234 opens the safe, and screen readers hear words, not stars", a
   click("4", refresh);
   assert.equal(heard(), "Safe open. Inside 21.7°C");
   assert.ok($('[data-led="green"]').hasAttribute("data-on"));
+  time += 100; // the chime follows the last key beep, as the board plays one sound at a time
+  refresh();
   assert.ok(tones.includes("1500/400"));
 });
 
@@ -179,6 +181,7 @@ test("the distance slider wakes and sleeps the screen", async () => {
 
   slider.value = "40";
   slider.dispatchEvent(new Event("input", { bubbles: true }));
+  time += 200; // the sketch measures the distance every 100 ms
   refresh();
   assert.equal($("#distance-value").textContent, "40 cm away");
   assert.equal(heard(), "Enter your PIN. 0 of 4 digits entered.");
@@ -201,6 +204,7 @@ test("with nobody at the safe the keypad is off, and Step up brings the visitor 
   assert.equal(heard(), "The screen is asleep until someone comes near.");
 
   $("#step-up").click();
+  time += 200; // the sketch measures the distance every 100 ms
   refresh();
   assert.equal($("#away").hidden, true);
   assert.equal(slider.value, "50");

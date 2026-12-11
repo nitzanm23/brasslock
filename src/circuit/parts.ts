@@ -3,8 +3,8 @@
  *
  * Every part of the safe's circuit: what it is, what it does, and where each of its pins goes. The
  * 3D circuit view draws its wires from this table and the inspector explains each part with it.
- * Arduino pins are written as on the board (D0-D13, A0-A5). A test reads firmware/brasslock/pins.h
- * and fails if the two ever disagree.
+ * Arduino pins are written as on the board (D0-D13, A0-A5). A test reads the pin constants in the
+ * sketch (firmware/brasslock/brasslock.ino) and fails if the two ever disagree.
  */
 
 /** What a wire carries, which also sets its color. */
