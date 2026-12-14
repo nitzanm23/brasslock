@@ -3,9 +3,10 @@
  *
  * The safe's Arduino sketch, running. It loads brasslock.wasm (firmware/brasslock/brasslock.ino and
  * the emulator in firmware/emulator/, compiled with clang) and stands in for the world around the
- * board: it presses keys and the lock button, keeps the clock, sets how warm the safe is and how far
- * away someone stands, keeps the EEPROM in localStorage, and reads back what the board shows. The
- * page never decides anything about the safe. Every screen, light, and sound comes from the sketch.
+ * board: it presses keys and the lock button, keeps the clock, sets how warm the safe is and how
+ * far away someone stands, keeps the EEPROM in localStorage, and reads back what the board shows.
+ * The page never decides anything about the safe. Every screen, light, and sound comes from the
+ * sketch.
  */
 
 import { COLUMNS } from "./lcd";

@@ -116,8 +116,9 @@ jobs:
         run: npx --yes html-validate@11.21.1 --config .github/htmlvalidate.json dist/index.html
 
       # Serves dist/ with "vite preview" under /brasslock/ and runs Lighthouse 3 times (Chrome is
-      # preinstalled on GitHub's Ubuntu runners). The build fails if Accessibility, Best Practices or
-      # SEO drop below 95. Performance is a warning only. The report link appears in the step log.
+      # preinstalled on GitHub's Ubuntu runners). The build fails if Accessibility, Best Practices
+      # or SEO drop below 95. Performance is a warning only. The report link appears in the step
+      # log.
       - name: Run Lighthouse CI
         run: npx --yes @lhci/cli@0.16.1 autorun --config=.github/lighthouserc.json
 

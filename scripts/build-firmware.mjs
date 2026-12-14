@@ -2,8 +2,8 @@
  * BrassLock: firmware build.
  *
  * Compiles the Arduino sketch to WebAssembly so the page runs it: firmware/brasslock/brasslock.ino,
- * unchanged, together with the emulator in firmware/emulator/, which stands in for the Arduino core,
- * the libraries, and the parts around the board. The result is src/firmware/brasslock.wasm.
+ * unchanged, together with the emulator in firmware/emulator/, which stands in for the Arduino
+ * core, the libraries, and the parts around the board. The result is src/firmware/brasslock.wasm.
  *
  * Needs clang and wasm-ld. The .wasm is committed, so the site builds without them, and CI rebuilds
  * it and fails if it differs from the sources.
