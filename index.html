@@ -59,8 +59,16 @@
     <!-- ========== MASTHEAD ========== -->
     <header class="masthead">
       <a class="brand" href="./">
-        <img src="./brand/mark.svg" width="36" height="36" alt="" />
-        <span>BrassLock</span>
+        <!-- The full logo, or only the mark where the masthead is narrow -->
+        <picture>
+          <source
+            media="(max-width: 560px)"
+            srcset="./brand/mark.svg"
+            width="36"
+            height="36"
+          />
+          <img src="./brand/logo.svg" width="180" height="36" alt="BrassLock" />
+        </picture>
       </a>
       <div class="view-switch" role="group" aria-label="View">
         <button type="button" data-view="safe" aria-pressed="true">Safe</button>
