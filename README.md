@@ -31,7 +31,7 @@
 </div>
 
 <p align="center">
-  <img src="./docs/demo.gif" alt="BrassLock demo on desktop: typing 1234 opens the 3D safe, the circuit view explains the distance sensor, the LCD, and the servo with their wires, and D locks the safe again" width="100%" />
+  <img src="./docs/demo.gif" alt="BrassLock demo on desktop: typing 1234 opens the 3D safe, the circuit view explains the distance sensor, the LCD, and the servo with their wires, and D locks the safe again" width="640" />
 </p>
 
 ---
