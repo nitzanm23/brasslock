@@ -195,10 +195,17 @@
   margin-top: 4px;
 }
 
+/* The logo above the credit lines, a little quieter than the masthead's */
+.footer-logo {
+  display: block;
+  width: auto;
+  height: 30px;
+  margin: 0 auto 12px;
+  opacity: 0.9;
+}
+
+/* Inline, not flex: a flex box takes its baseline from the icon and lifts the text */
 .footer-credit {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
   font-weight: 700;
   text-decoration: none;
 }
@@ -206,6 +213,8 @@
 .footer-credit svg {
   width: 1.05em;
   height: 1.05em;
+  display: inline;
+  vertical-align: -0.15em;
   fill: none;
   stroke: currentColor;
   stroke-width: 2.4;
