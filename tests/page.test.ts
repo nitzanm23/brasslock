@@ -322,3 +322,14 @@ test("the page names itself, describes itself, and points to its own address", (
   ])
     assert.equal(html.match(new RegExp(`id="${id}"`, "g"))?.length, 1, id);
 });
+
+test("the source code link keeps its name where only its icon shows", async () => {
+  await openPage();
+  const link = document.querySelector<HTMLAnchorElement>(".source-link")!;
+  assert.equal(
+    link.getAttribute("href"),
+    "https://github.com/nitzanm23/brasslock",
+  );
+  assert.equal(link.textContent?.trim(), "Source code");
+  assert.equal(link.querySelector("svg")?.getAttribute("aria-hidden"), "true");
+});

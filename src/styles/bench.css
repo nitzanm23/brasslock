@@ -57,8 +57,22 @@
 }
 
 .source-link {
+  display: inline-flex;
+  align-items: center;
   font-weight: 600;
   white-space: nowrap;
+}
+
+/* The code icon shows only where the words don't fit */
+.source-link svg {
+  display: none;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* ========== BENCH ========== */
@@ -632,8 +646,24 @@
     gap: 10px;
   }
 
+  /* The link stays, as an icon the size of a fingertip, still named Source code */
   .source-link {
-    display: none;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+  }
+
+  .source-link svg {
+    display: block;
+  }
+
+  .source-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .stage {
