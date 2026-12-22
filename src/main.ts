@@ -5,7 +5,8 @@
  * on every frame the firmware runs one pass and the page shows what it says. The 3D stage is the
  * heaviest work on the page, so it loads, in its own chunk, at the first sign of a visitor (a
  * pointer, touch, key, scroll, or focus). Until then a render of the same safe holds the stage and
- * the panel already runs it. Without WebGL the panel alone runs the safe.
+ * the panel already runs it. Without WebGL the panel alone runs the safe. The masthead's Menu
+ * button folds the links to the story on narrow screens (ui/menu.ts).
  */
 
 import "@fontsource/zilla-slab/latin-600.css";
@@ -19,6 +20,7 @@ import wasmUrl from "./firmware/brasslock.wasm?url";
 import { createBuzzer } from "./audio/buzzer";
 import { Device, type Snapshot } from "./firmware/device";
 import { createCircuitUi } from "./ui/circuit";
+import { startMenu } from "./ui/menu";
 import { createPanel } from "./ui/panel";
 import type { Stage, View } from "./scene/stage";
 
@@ -152,3 +154,6 @@ start()
     stageNote.textContent =
       "The safe's firmware could not start in this browser. Try a current version of Chrome, Firefox, Safari, or Edge.";
   });
+
+const masthead = document.querySelector<HTMLElement>(".masthead");
+if (masthead) startMenu(masthead, "(max-width: 960px)");

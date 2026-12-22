@@ -134,7 +134,7 @@ The same table, part by part, is on the page under **Build it**, generated from 
 
 ## 🧪 Testing
 
-The project has **45 tests** written with [Vitest](https://vitest.dev/). They run the compiled `brasslock.wasm` itself, so they test the sketch that ships, not a copy of it:
+The project has **48 tests** written with [Vitest](https://vitest.dev/). They run the compiled `brasslock.wasm` itself, so they test the sketch that ships, not a copy of it:
 
 ```bash
 npm test
@@ -145,6 +145,7 @@ npm test
 | `tests/firmware.test.ts` | The sketch through WebAssembly: opening, locking, the lockout and its countdown, PIN changes, timeouts, silent mode, reminders, the TMP36, the distance sensor (the screen and keypad waking and sleeping, the left-open alarm, the lock button as a backup), EEPROM records, factory reset                              |
 | `tests/circuit.test.ts`  | The 3D circuit's pins match the sketch, all 20 Uno pins are used and only D0 is shared, every connection is real, and the sketch stays one file with only Tinkercad's libraries and no types of its own                                                                                                                  |
 | `tests/page.test.ts`     | The real page in a simulated browser ([happy-dom](https://github.com/capricorn86/happy-dom)): the keypad and keyboard, screen-reader text, LEDs, the PIN hint, the bench tools, the keypad turning off with nobody near, the circuit inspector, the wiring table, the source link's name on narrow screens, and metadata |
+| `tests/menu.test.ts`     | The masthead's Menu button on narrow screens: starts closed, opens with focus on the first link, closes on Escape, a link or a click outside                                                                                                                                                                             |
 
 `npm run check` runs the type check, ESLint, Prettier, and the tests together. CI also compiles the sketch for the Arduino Uno, checks the C++ with `clang-format`, and rebuilds the WebAssembly module. The built page was checked in Chrome from 320 px to 1440 px, with `html-validate`, and with Lighthouse.
 
@@ -178,7 +179,7 @@ brasslock/
 │   ├── firmware/           # brasslock.wasm (generated), the device wrapper, the LCD renderer
 │   ├── circuit/            # parts, roles, and wiring
 │   ├── scene/              # Three.js stage, safe model, circuit model, LED colors
-│   ├── ui/                 # device panel and circuit inspector
+│   ├── ui/                 # device panel, circuit inspector, masthead menu
 │   ├── audio/              # buzzer sound
 │   └── styles/             # tokens, base, bench, story sections
 ├── scripts/                # build-firmware.mjs (the WebAssembly module), verify-build.mjs

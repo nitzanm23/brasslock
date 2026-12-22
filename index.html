@@ -70,6 +70,23 @@
           <img src="./brand/logo.svg" width="180" height="36" alt="BrassLock" />
         </picture>
       </a>
+      <button
+        class="menu-button"
+        type="button"
+        aria-expanded="false"
+        aria-controls="site-nav"
+        data-menu
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+        <span class="menu-text">Menu</span>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="Page">
+        <a href="#places">Three places</a>
+        <a href="#trust">Built like a safe</a>
+        <a href="#build">Build it</a>
+      </nav>
       <div class="view-switch" role="group" aria-label="View">
         <button type="button" data-view="safe" aria-pressed="true">Safe</button>
         <button type="button" data-view="circuit" aria-pressed="false">
@@ -259,7 +276,7 @@
       </section>
 
       <!-- ========== THREE PLACES ========== -->
-      <section class="story" aria-labelledby="places-title">
+      <section class="story" id="places" aria-labelledby="places-title">
         <h2 id="places-title">One sketch, three places</h2>
         <p>
           The whole safe is one Arduino sketch: <code>setup()</code>,
@@ -296,7 +313,7 @@
       </section>
 
       <!-- ========== BUILT LIKE A REAL SAFE ========== -->
-      <section class="story" aria-labelledby="trust-title">
+      <section class="story" id="trust" aria-labelledby="trust-title">
         <h2 id="trust-title">Built like a real safe</h2>
         <p>
           A safe is only as good as its rules, so every rule is in the sketch,
@@ -340,7 +357,7 @@
       </section>
 
       <!-- ========== BUILD IT ========== -->
-      <section class="story" aria-labelledby="build-title">
+      <section class="story" id="build" aria-labelledby="build-title">
         <h2 id="build-title">Build it</h2>
         <p>
           Everything is on an Arduino Uno and one breadboard. Choose a part on

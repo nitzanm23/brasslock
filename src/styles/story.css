@@ -6,7 +6,16 @@
  */
 
 /* ========== SECTIONS ========== */
+/* The masthead's links glide down, unless the system asks for less motion */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 .story {
+  /* Clear of the sticky masthead when a link scrolls to a section */
+  scroll-margin-top: var(--masthead-h);
   max-width: 1440px;
   margin: 0 auto;
   padding: 56px clamp(16px, 4vw, 40px);
