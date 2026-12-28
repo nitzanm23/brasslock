@@ -189,7 +189,8 @@ export class Device {
   setTemperature(celsius: number): void {
     this.temperature = tmp36Reading(celsius);
     this.api.bl_temperature(this.temperature);
-    // The board runs loop() thousands of times a second, so the sketch's average catches up at once
+    // The board runs loop() thousands of times a second, so the sketch's average catches up at
+    // once.
     for (let i = 0; i < TEMPERATURE_READINGS; i++)
       this.api.bl_run(this.millis());
   }
@@ -215,7 +216,7 @@ export class Device {
     try {
       this.storage?.removeItem(EEPROM_KEY);
     } catch {
-      // Storage blocked: the reset still applies to this visit
+      // Storage blocked: the reset still applies to this visit.
     }
     this.ahead = 0;
     this.powerOn();
@@ -245,7 +246,7 @@ export class Device {
       servo: out[36] ?? 0,
       mode: MODES[out[37] ?? 0] ?? "locked",
       message: MESSAGES[out[38] ?? 0] ?? "none",
-      // The try LEDs show the tries left
+      // The try LEDs show the tries left.
       triesLeft: triesLit,
       silent: out[39] === 1,
       entered: out[40] ?? 0,
@@ -299,7 +300,7 @@ export class Device {
     try {
       this.storage?.setItem(EEPROM_KEY, hex.join(""));
     } catch {
-      // Full or blocked storage: the settings last for this visit only
+      // Full or blocked storage: the settings last for this visit only.
     }
   }
 

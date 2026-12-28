@@ -33,7 +33,7 @@ bool someoneHere(unsigned long now);
 unsigned long lockoutSecondsLeft(unsigned long now);
 
 namespace {
-// The parts, wired as in the sketch
+// The parts, wired as in the sketch.
 const uint8_t TRIG = 0, ECHO = 3, LOCK_BUTTON = 9, TEMPERATURE = 3;  // TMP36 on A3
 const uint8_t RED_LED = 2, OPEN_LINE = 0, TRIES_LEDS[3] = {10, 11, 12};
 const uint8_t MODE_LOCKOUT = 2;

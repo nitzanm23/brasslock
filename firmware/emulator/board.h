@@ -28,7 +28,7 @@ struct Board {
   bool eepromWritten;
   char pressedKey;
 
-  // The LCD
+  // The LCD.
   uint8_t lcd[LCD_ROWS][LCD_MEMORY];
   uint8_t customChars[64];
   uint8_t cursorColumn, cursorRow;
@@ -36,7 +36,7 @@ struct Board {
 
   int servoAngle;
 
-  // Sounds the sketch played with tone(), oldest first, until the page takes them
+  // Sounds the sketch played with tone(), oldest first, until the page takes them.
   uint32_t tones[TONE_LOG];
   uint8_t toneCount;
 };

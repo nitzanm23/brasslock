@@ -25,7 +25,7 @@ typedef bool boolean;
 #define FALLING 2
 #define RISING 3
 
-// The Uno's analog pins, numbered after D13 as on the board
+// The Uno's analog pins, numbered after D13 as on the board.
 #define A0 14
 #define A1 15
 #define A2 16

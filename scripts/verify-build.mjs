@@ -69,7 +69,7 @@ assert.ok(
 
 // --- Fonts ---
 // Zilla Slab and Atkinson Hyperlegible Next are bundled from Fontsource. Without them the page
-// falls back to system fonts
+// falls back to system fonts.
 for (const font of [
   "zilla-slab-latin-600",
   "atkinson-hyperlegible-next-latin-wght",

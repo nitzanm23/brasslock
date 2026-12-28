@@ -94,7 +94,7 @@ async function start() {
     reset: () => device.factoryReset(),
   });
 
-  // One pass of the firmware's loop per frame. The panel redraws only what changed
+  // One pass of the firmware's loop per frame. The panel redraws only what changed.
   let last: Snapshot | null = null;
   const frame = () => {
     const snapshot = device.update();

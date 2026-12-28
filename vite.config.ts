@@ -13,10 +13,10 @@ export default defineConfig({
     target: "es2022",
     sourcemap: false,
     // Three.js makes the 3D chunk about 600 kB (150 kB gzipped). It loads lazily, after the safe's
-    // controls work
+    // controls work.
     chunkSizeWarningLimit: 700,
   },
-  // Vitest reads this file too. Page tests opt into a simulated browser per file
+  // Vitest reads this file too. Page tests opt into a simulated browser per file.
   test: {
     include: ["tests/**/*.test.ts"],
     environment: "node",

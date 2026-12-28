@@ -63,11 +63,11 @@ void setInput(uint8_t pin, uint8_t level) {
 }
 
 void attachInterrupt(int interrupt, void (*handler)(), int mode) {
-  // Only CHANGE is simulated, the one mode the sketch uses
+  // Only CHANGE is simulated, the one mode the sketch uses.
   if (interrupt >= 0 && interrupt < 2 && mode == CHANGE) board.interrupt[interrupt] = handler;
 }
 
-// Interrupts run between passes of loop(), never in the middle of one, so these need do nothing
+// Interrupts run between passes of loop(), never in the middle of one, so these need do nothing.
 void noInterrupts() {
 }
 void interrupts() {

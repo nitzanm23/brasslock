@@ -6,7 +6,7 @@
  */
 
 /* ========== SECTIONS ========== */
-/* The masthead's links glide down, unless the system asks for less motion */
+/* The masthead's links glide down, unless the system asks for less motion. */
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
@@ -14,7 +14,7 @@
 }
 
 .story {
-  /* Clear of the sticky masthead when a link scrolls to a section */
+  /* Clear of the sticky masthead when a link scrolls to a section. */
   scroll-margin-top: var(--masthead-h);
   max-width: 1440px;
   margin: 0 auto;
@@ -69,7 +69,7 @@
   font-size: 0.95rem;
 }
 
-/* Long file paths wrap on narrow screens instead of widening the page */
+/* Long file paths wrap on narrow screens instead of widening the page. */
 .story code {
   overflow-wrap: anywhere;
 }
@@ -168,7 +168,7 @@
   margin-top: 6px;
 }
 
-/* The Tinkercad circuit, framed like a print on the enamel */
+/* The Tinkercad circuit, framed like a print on the enamel. */
 .snapshot {
   max-width: 640px;
   margin: 24px 0 0;
@@ -178,7 +178,7 @@
   display: block;
   width: 100%;
   height: auto;
-  /* Matches the width and height attributes. Chrome wants a set ratio on a lazy image */
+  /* Matches the width and height attributes. Chrome wants a set ratio on a lazy image. */
   aspect-ratio: 868 / 721;
   border: 1px solid var(--line);
   border-radius: var(--radius-m);
@@ -204,7 +204,7 @@
   margin-top: 4px;
 }
 
-/* The logo above the credit lines, a little quieter than the masthead's */
+/* The logo above the credit lines, a little quieter than the masthead's. */
 .footer-logo {
   display: block;
   width: auto;
@@ -213,7 +213,7 @@
   opacity: 0.9;
 }
 
-/* Inline, not flex: a flex box takes its baseline from the icon and lifts the text */
+/* Inline, not flex: a flex box takes its baseline from the icon and lifts the text. */
 .footer-credit {
   font-weight: 700;
   text-decoration: none;

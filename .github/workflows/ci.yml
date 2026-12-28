@@ -1,7 +1,7 @@
-# CI/CD for BrassLock
+# CI/CD for BrassLock.
 #
 # On every push to main:  firmware + site checks  ->  package dist/  ->  deploy to GitHub Pages
-# On every pull request:  the same checks only (nothing is published)
+# On every pull request:  the same checks only (nothing is published).
 #
 # One-time setup in the repository: Settings -> Pages -> Source: "GitHub Actions".
 
@@ -59,7 +59,7 @@ jobs:
   # differs, so it can never drift from the sketch.
   firmware:
     name: Check the C++ and rebuild the WebAssembly module
-    # Pinned to the Ubuntu release whose clang 18 produced the committed .wasm, byte for byte
+    # Pinned to the Ubuntu release whose clang 18 produced the committed .wasm, byte for byte.
     runs-on: ubuntu-24.04
     steps:
       - name: Check out the code
@@ -73,7 +73,7 @@ jobs:
       - name: Install clang, its formatter, and the WebAssembly linker
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends clang clang-format lld
 
-      # The C++ follows .clang-format, as the TypeScript follows Prettier
+      # The C++ follows .clang-format, as the TypeScript follows Prettier.
       - name: Check the C++ formatting
         run: clang-format --dry-run --Werror firmware/brasslock/*.ino firmware/emulator/*.h firmware/emulator/*.cpp
 

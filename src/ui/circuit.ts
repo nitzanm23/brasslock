@@ -29,7 +29,7 @@ export function createCircuitUi(
   const list = doc.querySelector<HTMLElement>("#parts")!;
 
   // --- Parts list ---
-  // The first entry is the whole circuit, so the overview is always one press away
+  // The first entry is the whole circuit, so the overview is always one press away.
   const buttons = new Map<string | null, HTMLButtonElement>();
   for (const entry of [
     { id: null, name: "Whole circuit" },

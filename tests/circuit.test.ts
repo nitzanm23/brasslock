@@ -95,7 +95,7 @@ test("every connection goes to a real pin or rail, and every part is explained",
 
 test("the sketch is one file that Tinkercad accepts as it is", () => {
   // Tinkercad's editor holds one file and rejects any header that is not one of its libraries
-  // ("invalid header file")
+  // ("invalid header file").
   assert.doesNotMatch(sketch, /#include "/);
   const headers = [...sketch.matchAll(/^#include <(.+)>$/gm)].map((m) => m[1]);
   assert.deepEqual(headers, [

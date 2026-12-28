@@ -19,7 +19,7 @@ import { Device } from "../src/firmware/device.ts";
 import { createCircuitUi } from "../src/ui/circuit.ts";
 import { createPanel } from "../src/ui/panel.ts";
 
-// Paths from the project root: in the simulated browser, URL is the browser's, not Node's
+// Paths from the project root: in the simulated browser, URL is the browser's, not Node's.
 const html = readFileSync(join(process.cwd(), "index.html"), "utf8");
 const wasm = new WebAssembly.Module(
   readFileSync(join(process.cwd(), "src/firmware/brasslock.wasm")),
@@ -30,14 +30,14 @@ let tones: string[] = [];
 
 /** Loads the page's body and connects a fresh safe to the panel, as main.ts does. */
 async function openPage() {
-  // The body without its script: the test connects the parts itself, as main.ts would
+  // The body without its script: the test connects the parts itself, as main.ts would.
   document.body.innerHTML = html
     .slice(html.indexOf("<body>") + 6, html.indexOf("</body>"))
     .replace(/<script[\s\S]*?<\/script>/g, "");
   time = 0;
   tones = [];
   // Each page gets its own safe: panels from earlier tests keep listening to the document, and
-  // must keep talking to their own
+  // must keep talking to their own.
   const safe = await Device.create(wasm, {
     storage: null,
     clock: () => time,
@@ -77,7 +77,7 @@ test("the keypad has all sixteen keys, with names for the command keys", async (
   await openPage();
   const keys = [...document.querySelectorAll<HTMLButtonElement>(".key")];
   assert.equal(keys.length, 16);
-  // Command keys are named by their visible text
+  // Command keys are named by their visible text.
   assert.equal(key("A").textContent, "A Change PIN");
   assert.equal(key("D").textContent, "D Lock");
   assert.equal(key("A").hasAttribute("aria-label"), false);
@@ -115,7 +115,7 @@ test("the keyboard works like the keypad: digits, Backspace for C, Escape for *"
   assert.equal(heard(), "Enter your PIN. 1 of 4 digits entered.");
   type("Escape");
   assert.match(heard() ?? "", /^Cancelled/);
-  // Keys typed into the temperature slider stay with the slider
+  // Keys typed into the temperature slider stay with the slider.
   time += 2500;
   refresh();
   $<HTMLInputElement>("#temperature").dispatchEvent(
@@ -163,7 +163,7 @@ test("the temperature slider changes what the sensor reads", async () => {
   slider.dispatchEvent(new Event("input", { bubbles: true }));
   refresh();
   assert.equal($("#temperature-value").textContent, "30 °C");
-  // 30 °C lands exactly on a step of the converter: 164 x 4.88 mV = 800 mV
+  // 30 °C lands exactly on a step of the converter: 164 x 4.88 mV = 800 mV.
   assert.equal(heard(), "Safe open. Inside 30.0°C");
 });
 
@@ -261,7 +261,7 @@ test("the circuit view lists every part, explains the chosen one, and returns to
     "TMP36 temperature sensor",
   );
 
-  // Back to the overview
+  // Back to the overview.
   buttons[0]!.click();
   assert.equal(chosen, null);
   ui.select(null);
@@ -291,7 +291,7 @@ test("the Build it table has a row for every part with all its connections", asy
 
 // --- The page ---
 test("the page names itself, describes itself, and points to its own address", () => {
-  // Read the head as a document, so formatting changes do not break the checks
+  // Read the head as a document, so formatting changes do not break the checks.
   const head = new DOMParser().parseFromString(html, "text/html");
   const meta = (selector: string) =>
     head.querySelector(selector)?.getAttribute("content");
@@ -304,7 +304,7 @@ test("the page names itself, describes itself, and points to its own address", (
   assert.equal(meta('meta[name="author"]'), "NM Dev · Nitzan Mizrachi");
   assert.equal(meta('meta[property="og:url"]'), site);
   assert.equal(meta('meta[property="og:image"]'), `${site}og-image.jpg`);
-  // Every id the scripts look for is in the page, once
+  // Every id the scripts look for is in the page, once.
   for (const id of [
     "lcd",
     "lcd-text",

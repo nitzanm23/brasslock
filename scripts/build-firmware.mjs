@@ -23,7 +23,7 @@ execFileSync(
   "clang++",
   [
     "--target=wasm32",
-    // The Arduino AVR core compiles sketches as GNU C++11
+    // The Arduino AVR core compiles sketches as GNU C++11.
     "-std=gnu++11",
     "-O2",
     "-nostdlib",
@@ -33,7 +33,7 @@ execFileSync(
     "-Wall",
     "-Wextra",
     "-Werror",
-    // Like the Arduino IDE, include Arduino.h before the sketch
+    // Like the Arduino IDE, include Arduino.h before the sketch.
     `-I${emulator}`,
     "-include",
     "Arduino.h",

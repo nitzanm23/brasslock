@@ -38,7 +38,7 @@ const byte PIN_LOCK_BUTTON = 9;               // pressed = HIGH, with a 10 kOhm 
 const byte PIN_TRIES_LEDS[3] = {10, 11, 12};  // one LED per try left
 const byte PIN_TEMPERATURE = A3;              // TMP36 output
 // Keypad rows top to bottom and columns left to right. The bottom row (* 0 # D) is on D13, so the
-// temperature sensor can have an analog pin
+// temperature sensor can have an analog pin.
 byte rowPins[4] = {A0, A1, A2, 13};
 byte colPins[4] = {7, 6, 5, 4};
 const byte LCD_ADDRESS = 0x27;  // 16x2 LCD with a PCF8574 backpack
@@ -340,7 +340,8 @@ void updateTimers(unsigned long now) {
     return;
   }
 
-  // A safe left open: a two-tone alarm at once, then every LEFT_OPEN_ALARM_MS until someone is back
+  // A safe left open: a two-tone alarm at once, then every LEFT_OPEN_ALARM_MS until someone
+  // is back.
   if (leftOpen(now)) {
     if (!alarmOn || now - lastBeep >= LEFT_OPEN_ALARM_MS) {
       alarmOn = true;
@@ -357,7 +358,7 @@ void updateTimers(unsigned long now) {
     playTone(2000, 100);
   }
 
-  // Whoever was typing has left: drop what they typed, so the next person starts clean
+  // Whoever was typing has left: drop what they typed, so the next person starts clean.
   bool changingPin = mode == MODE_CURRENT_PIN || mode == MODE_NEW_PIN || mode == MODE_CONFIRM_PIN;
   if ((entered > 0 || changingPin) && !someoneHere(now)) {
     setMode(MODE_LOCKED, now);
@@ -440,12 +441,12 @@ void readDistance(unsigned long now) {
     echoDone = false;
     interrupts();
     pingWaiting = false;
-    // Under 30 ms the reading is at most 517 cm, so it fits an unsigned int
+    // Under 30 ms the reading is at most 517 cm, so it fits an unsigned int.
     distanceReading(width < ECHO_TIMEOUT_US ? (unsigned int)(width / 58) : 0, now);
   } else if (pingWaiting && micros() - pingSentUs > ECHO_TIMEOUT_US + 10000UL) {
     pingWaiting = false;
     // No echo at all. A closed safe takes that as nothing in range. An open one keeps its last
-    // reading, so a dip the sensor missed can never set off the left-open alarm
+    // reading, so a dip the sensor missed can never set off the left-open alarm.
     if (!openLineHigh) distanceReading(0, now);
   }
 
@@ -605,7 +606,7 @@ void buildScreen(unsigned long now, int tenths) {
       centerText(line1, "Safe open");
       int size = tenths < 0 ? -tenths : tenths;
       end = appendText(text, "Inside ");
-      // The sign goes first, also for -0.5, which has no whole degrees to carry it
+      // The sign goes first, also for -0.5, which has no whole degrees to carry it.
       if (tenths < 0) *end++ = '-';
       end = appendNumber(end, size / 10);
       *end++ = '.';
@@ -664,7 +665,7 @@ void refresh(unsigned long now) {
     backlightOn = awake;
   }
 
-  // The red LED: a lockout, a wrong PIN, each key, and a blink once a second while left open
+  // The red LED: a lockout, a wrong PIN, each key, and a blink once a second while left open.
   bool red = mode == MODE_LOCKOUT || message == MESSAGE_WRONG_PIN ||
              message == MESSAGE_PINS_DIFFER || long(keyFlashUntil - now) > 0 ||
              (leftOpen(now) && now % 1000 < 500);
@@ -702,7 +703,7 @@ void setup() {
   loadSettings();
   if (failures > MAX_TRIES) failures = MAX_TRIES;
   unsigned long now = millis();
-  // A lockout cut short by a power cut starts again in full
+  // A lockout cut short by a power cut starts again in full.
   setMode(failures >= MAX_TRIES ? MODE_LOCKOUT : MODE_LOCKED, now);
   lastBeep = now;
   keyFlashUntil = now;

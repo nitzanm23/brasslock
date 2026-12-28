@@ -8,7 +8,7 @@
  */
 
 /**
- * Adds the Menu button's behavior to a masthead that holds it and the page's links
+ * Adds the Menu button's behavior to a masthead that holds it and the page's links.
  * @param narrow the media query under which the CSS folds the links
  */
 export function startMenu(header: HTMLElement, narrow: string): void {
@@ -36,6 +36,6 @@ export function startMenu(header: HTMLElement, narrow: string): void {
   document.addEventListener("click", (event) => {
     if (!header.contains(event.target as Node)) setOpen(false);
   });
-  // A menu left open on a phone turned sideways would stay open on the wide layout
+  // A menu left open on a phone turned sideways would stay open on the wide layout.
   matchMedia(narrow).addEventListener("change", () => setOpen(false));
 }

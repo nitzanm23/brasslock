@@ -339,7 +339,7 @@ export function createCircuit(lcdTexture: T.Texture): CircuitModel {
     dome.position.y = 0.025;
     body.add(dome);
     add(id, body);
-    // Its resistor, between the LED and the row the Arduino wire lands on
+    // Its resistor, between the LED and the row the Arduino wire lands on.
     const resistor = new T.Mesh(
       new T.CylinderGeometry(0.012, 0.012, 0.07, 12),
       mat("#d8c49a"),
@@ -421,7 +421,7 @@ export function createCircuit(lcdTexture: T.Texture): CircuitModel {
     ),
   );
 
-  // The Uno's own power pins feed the rails
+  // The Uno's own power pins feed the rails.
   anchors.set("uno:5V", unoPin("5V"));
   anchors.set("uno:GND", unoPin("GND"));
 
@@ -475,7 +475,7 @@ export function createCircuit(lcdTexture: T.Texture): CircuitModel {
   hoverOutline.visible = false;
   group.add(hoverOutline);
 
-  // The chosen part also gets a faint brass glow, so it stands out at a glance
+  // The chosen part also gets a faint brass glow, so it stands out at a glance.
   const glowBox = new T.Mesh(
     new T.BoxGeometry(1, 1, 1),
     new T.MeshBasicMaterial({
@@ -494,7 +494,7 @@ export function createCircuit(lcdTexture: T.Texture): CircuitModel {
     lines.visible = !!target;
     if (!target) return;
     const bounds = new T.Box3().setFromObject(target).expandByScalar(0.03);
-    // Bounds are in world space. The circuit group is moved beside the safe
+    // Bounds are in world space. The circuit group is moved beside the safe.
     bounds.getCenter(lines.position);
     group.worldToLocal(lines.position);
     bounds.getSize(lines.scale);

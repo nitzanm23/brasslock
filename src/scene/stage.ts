@@ -62,7 +62,7 @@ type Shot = { position: T.Vector3; target: T.Vector3 };
  */
 function shot(view: View, aspect: number): Shot {
   // Both shots leave room on the left for the door to swing open. A portrait stage steps further
-  // back
+  // back.
   if (view === "safe")
     return aspect < 1
       ? {
@@ -79,7 +79,7 @@ function shot(view: View, aspect: number): Shot {
         target: CIRCUIT_AT.clone().add(new T.Vector3(0.05, 0, 0.05)),
       }
     : {
-        // Shifted left, so the circuit sits clear of the inspector card on the stage's left
+        // Shifted left, so the circuit sits clear of the inspector card on the stage's left.
         position: CIRCUIT_AT.clone().add(new T.Vector3(-0.72, 3.95, 3.2)),
         target: CIRCUIT_AT.clone().add(new T.Vector3(-0.72, 0, 0.12)),
       };
@@ -93,10 +93,10 @@ export async function createStage(
   host: HTMLElement,
   events: StageEvents,
 ): Promise<Stage> {
-  // The lettering uses the page's slab serif. Wait for it so the door is painted in it
+  // The lettering uses the page's slab serif. Wait for it so the door is painted in it.
   await document.fonts.load('600 64px "Zilla Slab"').catch(() => []);
 
-  // Transparent, so the stage's own background shows behind the models
+  // Transparent, so the stage's own background shows behind the models.
   const renderer = new T.WebGLRenderer({
     antialias: true,
     alpha: true,
@@ -131,7 +131,7 @@ export async function createStage(
   );
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
-  // Moving the view: right-drag, Shift-drag, or two fingers. Kept near the set by PAN_LIMITS
+  // Moving the view: right-drag, Shift-drag, or two fingers. Kept near the set by PAN_LIMITS.
   controls.enablePan = true;
   controls.screenSpacePanning = true;
   controls.panSpeed = 0.8;
@@ -155,7 +155,7 @@ export async function createStage(
   rim.position.set(-3, 2.5, -2.5);
   scene.add(rim);
 
-  // A soft floor that fades into the stage's background
+  // A soft floor that fades into the stage's background.
   const floor = new T.Mesh(
     new T.CircleGeometry(9, 64),
     new T.ShadowMaterial({ color: "#020806", opacity: 0.45 }),
@@ -192,10 +192,10 @@ export async function createStage(
     if (!width || !height) return;
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
-    // A narrow stage steps back so the whole safe stays in view
+    // A narrow stage steps back so the whole safe stays in view.
     camera.zoom = Math.min(1, camera.aspect / 1.1);
     camera.updateProjectionMatrix();
-    // Turning a phone between portrait and landscape moves to the shot made for that shape
+    // Turning a phone between portrait and landscape moves to the shot made for that shape.
     const nowPortrait = camera.aspect < 1;
     if (portrait !== null && nowPortrait !== portrait) fly(view);
     portrait = nowPortrait;
@@ -215,7 +215,7 @@ export async function createStage(
     t: number;
   } | null = null;
 
-  // A pan past the limits moves the camera back with its center, so the angle never changes
+  // A pan past the limits moves the camera back with its center, so the angle never changes.
   const clamped = new T.Vector3();
   controls.addEventListener("change", () => {
     if (flight) return;
@@ -291,7 +291,7 @@ export async function createStage(
     down = { x: event.clientX, y: event.clientY };
   });
   renderer.domElement.addEventListener("pointerup", (event) => {
-    // A drag turns the view. Only a click (a pointer that barely moved) presses or chooses
+    // A drag turns the view. Only a click (a pointer that barely moved) presses or chooses.
     if (!down || Math.hypot(event.clientX - down.x, event.clientY - down.y) > 6)
       return;
     down = null;
@@ -337,7 +337,7 @@ export async function createStage(
   let lastOutputs = "";
   return {
     show(snapshot) {
-      // Called on every frame. Anything is redrawn only when the firmware shows something new
+      // Called on every frame. Anything is redrawn only when the firmware shows something new.
       const lcdKey = `${snapshot.lcd[0].join()}|${snapshot.lcd[1].join()}|${+snapshot.backlight}`;
       if (lcdKey !== lastLcd) {
         drawLcd(

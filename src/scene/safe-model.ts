@@ -92,7 +92,7 @@ export function createSafe(
     wall.castShadow = wall.receiveShadow = true;
     body.add(wall);
   }
-  // Velvet lining and a shelf
+  // Velvet lining and a shelf.
   const lining = box(W - WALL * 2 - 0.004, H - WALL * 2 - 0.004, 0.01, velvet);
   lining.position.set(0, H / 2, -D / 2 + WALL + 0.006);
   body.add(lining);
@@ -100,7 +100,7 @@ export function createSafe(
   shelf.position.set(0, H * 0.45, -0.03);
   shelf.receiveShadow = true;
   body.add(shelf);
-  // What is kept inside: two gold bars and a small leather case
+  // What is kept inside: two gold bars and a small leather case.
   const gold = new T.MeshStandardMaterial({
     color: "#e3b54a",
     roughness: 0.22,
@@ -138,7 +138,7 @@ export function createSafe(
     roughness: 0.9,
   });
 
-  // A ring in an open box, its ruby catching the interior light
+  // A ring in an open box, its ruby catching the interior light.
   const ringBox = new T.Group();
   ringBox.position.set(0.3, SHELF_TOP, 0.14);
   ringBox.rotation.y = -0.5;
@@ -170,7 +170,7 @@ export function createSafe(
   for (const part of ringBox.children) part.castShadow = true;
   body.add(ringBox);
 
-  // A pocket watch, propped up to face the door. Its hands show when the safe was opened
+  // A pocket watch, propped up to face the door. Its hands show when the safe was opened.
   const watchFace = document.createElement("canvas");
   watchFace.width = watchFace.height = 256;
   const watchTexture = new T.CanvasTexture(watchFace);
@@ -198,7 +198,7 @@ export function createSafe(
   watch.add(watchCase, dial, crown, bow);
   watchCase.castShadow = true;
   body.add(watch);
-  // Its chain, draped over the shelf
+  // Its chain, draped over the shelf.
   const chain = new T.Mesh(
     new T.TubeGeometry(
       new T.CatmullRomCurve3([
@@ -250,7 +250,7 @@ export function createSafe(
   };
   setWatch(new Date());
 
-  // Below the shelf: banknotes in paper bands, stacks of coins, and a sealed envelope
+  // Below the shelf: banknotes in paper bands, stacks of coins, and a sealed envelope.
   const notes = new T.MeshStandardMaterial({
     color: "#7f9e6c",
     roughness: 0.95,
@@ -302,7 +302,7 @@ export function createSafe(
   envelope.add(sheet, seal);
   sheet.castShadow = true;
   body.add(envelope);
-  // Feet
+  // The four feet, one under each corner.
   for (const x of [-W / 2 + 0.1, W / 2 - 0.1])
     for (const z of [-D / 2 + 0.1, D / 2 - 0.1]) {
       const foot = new T.Mesh(
@@ -330,7 +330,7 @@ export function createSafe(
 
   // --- Door, hinged on the left ---
   const hinge = new T.Group();
-  // In front of the body's edge, so the closed door covers the opening
+  // In front of the body's edge, so the closed door covers the opening.
   hinge.position.set(-W / 2 + 0.01, 0.05 + H / 2, D / 2 + 0.04);
   group.add(hinge);
   const door = new T.Group();
@@ -346,7 +346,7 @@ export function createSafe(
   doorInside.position.z = -0.04;
   door.add(doorInside);
 
-  // Brass pinstripe and lettering, painted on a transparent panel just in front
+  // Brass pinstripe and lettering, painted on a transparent panel just in front.
   const face = new T.Mesh(
     new T.PlaneGeometry(DW, DH),
     new T.MeshStandardMaterial({
@@ -360,7 +360,7 @@ export function createSafe(
   face.position.z = 0.0355;
   door.add(face);
 
-  // Hinge barrels
+  // The two hinge barrels, near the top and the bottom of the door.
   for (const y of [-DH / 2 + 0.18, DH / 2 - 0.18]) {
     const barrel = new T.Mesh(
       new T.CylinderGeometry(0.025, 0.025, 0.14, 20),
@@ -426,7 +426,7 @@ export function createSafe(
     );
     cap.userData.key = key;
     cap.castShadow = true;
-    // The legend: one cell of the label atlas on the key's face
+    // The legend: one cell of the label atlas on the key's face.
     const legend = new T.Mesh(
       new T.PlaneGeometry(0.05, 0.05),
       new T.MeshBasicMaterial({
@@ -506,7 +506,7 @@ export function createSafe(
   // --- Bolts, driven by the servo ---
   const bolts = new T.Group();
   door.add(bolts);
-  // Behind the door, reaching into the right wall when bolted
+  // Behind the door, reaching into the right wall when bolted.
   for (const y of [-0.32, 0, 0.32]) {
     const bolt = new T.Mesh(
       new T.CylinderGeometry(0.022, 0.022, 0.14, 20),
@@ -554,11 +554,11 @@ export function createSafe(
         return Math.abs(target - next) < 0.002 ? target : next;
       };
 
-      // Bolts pull back as soon as the servo turns. They go out only when the door is shut
+      // Bolts pull back as soon as the servo turns. They go out only when the door is shut.
       const boltTarget = servo >= 45 ? 0 : doorAngle > -0.02 ? 1 : 0;
       boltOut = ease(boltOut, boltTarget, 9);
       bolts.position.x = (boltOut - 1) * 0.1;
-      // The door swings open once the bolts are clear, and closes when the servo locks
+      // The door swings open once the bolts are clear, and closes when the servo locks.
       const doorTarget =
         servo >= 45 && boltOut < 0.05 ? DOOR_OPEN : servo < 45 ? 0 : doorAngle;
       doorAngle = ease(doorAngle, doorTarget, 3.2);
@@ -623,7 +623,7 @@ export function paintLettering(): HTMLCanvasElement {
   const ctx = canvas.getContext("2d")!;
   const brass = "#d9b569";
   ctx.strokeStyle = brass;
-  // A double pinstripe, set in from the edge
+  // A double pinstripe, set in from the edge.
   for (const [inset, width] of [
     [38, 5],
     [52, 2],
@@ -639,7 +639,7 @@ export function paintLettering(): HTMLCanvasElement {
     );
     ctx.stroke();
   }
-  // Corner flourishes: a small diamond in each corner
+  // Corner flourishes: a small diamond in each corner.
   ctx.fillStyle = brass;
   for (const [x, y] of [
     [80, 80],

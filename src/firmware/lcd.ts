@@ -15,7 +15,7 @@ export const ROWS = 2;
 /** The HD44780's own degree sign in its A00 character set. */
 export const DEGREE_CODE = 0xdf;
 
-// The degree sign as five columns (lowest bit at the top): a small ring in the top corner
+// The degree sign as five columns (lowest bit at the top): a small ring in the top corner.
 const DEGREE = [0x00, 0x06, 0x09, 0x09, 0x06];
 const BLANK = [0, 0, 0, 0, 0];
 
@@ -42,7 +42,7 @@ export function glyph(
 ): readonly number[] {
   if (code < 8 && customChars) {
     const rows = customRows(code, customChars);
-    // Turn rows of dots into columns, the way the font stores them
+    // Turn rows of dots into columns, the way the font stores them.
     return Array.from({ length: 5 }, (_, x) =>
       rows.reduce(
         (column, bits, y) => column | (((bits >> (4 - x)) & 1) << y),
@@ -52,7 +52,7 @@ export function glyph(
   }
   if (code === DEGREE_CODE) return DEGREE;
   const index = font.lookup.indexOf(String.fromCharCode(code));
-  // The font is 5x7: the eighth row is the cursor's, left dark
+  // The font is 5x7: the eighth row is the cursor's, left dark.
   return index < 0
     ? BLANK
     : font.fontData.slice(index * 5, index * 5 + 5).map((c) => c & 0x7f);
@@ -113,7 +113,7 @@ export function drawLcd(
 ): void {
   ctx.fillStyle = style.background;
   ctx.fillRect(0, 0, width, height);
-  // 16 cells of 5 dots plus a gap each, with a margin, and 2 rows of 8 dots plus gaps
+  // 16 cells of 5 dots plus a gap each, with a margin, and 2 rows of 8 dots plus gaps.
   const dotsWide = COLUMNS * 6 + 3;
   const dotsHigh = ROWS * 9 + 3;
   const pitch = Math.min(width / dotsWide, height / dotsHigh);

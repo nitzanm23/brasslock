@@ -79,7 +79,7 @@ code {
 }
 
 /* ========== HELPERS ========== */
-/* hidden always hides, whatever display a component's own rule sets */
+/* hidden always hides, whatever display a component's own rule sets. */
 [hidden] {
   display: none !important;
 }
@@ -110,7 +110,7 @@ code {
   transform: none;
 }
 
-/* Motion follows the person's setting: the door and bolt jump to their place */
+/* Motion follows the person's setting: the door and bolt jump to their place. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

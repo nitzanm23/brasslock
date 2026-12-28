@@ -1,9 +1,10 @@
 /**
  * BrassLock: the bench.
  *
- * The masthead (with the links to the story and its Menu button on narrow screens), the 3D stage, and the device panel beside it: the LCD, the LEDs, the keypad, the
- * lock button, and the bench tools. On wide screens the stage and the panel sit side by side. On
- * narrow ones the panel follows the stage.
+ * The masthead (with the links to the story and its Menu button on narrow screens), the 3D stage,
+ * and the device panel beside it: the LCD, the LEDs, the keypad, the lock button, and the bench
+ * tools. On wide screens the stage and the panel sit side by side. On narrow ones the panel follows
+ * the stage.
  */
 
 /* ========== MASTHEAD ========== */
@@ -33,7 +34,8 @@
   height: 36px;
 }
 
-/* The links to the story under the bench, which glide down unless the system asks for less motion */
+/* The links to the story under the bench, which glide down unless the system asks for less
+   motion. */
 .site-nav {
   display: flex;
   gap: 20px;
@@ -51,7 +53,7 @@
   color: var(--text);
 }
 
-/* The Menu button and its panel, on narrow screens only (src/ui/menu.ts) */
+/* The Menu button and its panel, on narrow screens only (src/ui/menu.ts). */
 .menu-button {
   display: none;
 }
@@ -86,7 +88,7 @@
   white-space: nowrap;
 }
 
-/* The code icon shows only where the words don't fit */
+/* The code icon shows only where the words don't fit. */
 .source-link svg {
   display: none;
   width: 22px;
@@ -164,7 +166,7 @@
   display: none;
 }
 
-/* The way to move the view, and back, once the 3D stage is ready */
+/* The way to move the view, and back, once the 3D stage is ready. */
 .stage-tools {
   position: absolute;
   top: 12px;
@@ -235,7 +237,7 @@
 
 /* ========== INSPECTOR ========== */
 .inspector {
-  /* Shares the stage's grid cell on wide screens, so it floats over the 3D view */
+  /* Shares the stage's grid cell on wide screens, so it floats over the 3D view. */
   grid-area: stage;
   align-self: start;
   justify-self: start;
@@ -362,7 +364,7 @@
   padding: 22px;
   border-radius: var(--radius-l);
   background: var(--enamel-raised);
-  /* A brass pinstripe set in from the edge, as painted on old safe doors */
+  /* A brass pinstripe set in from the edge, as painted on old safe doors. */
   box-shadow:
     inset 0 0 0 1px var(--line),
     inset 0 0 0 7px var(--enamel-raised),
@@ -495,7 +497,7 @@
   opacity: 0.55;
 }
 
-/* Nobody at the safe: why the keypad is off, and a way back to it */
+/* Nobody at the safe: why the keypad is off, and a way back to it. */
 .away {
   display: flex;
   flex-wrap: wrap;
@@ -626,7 +628,7 @@
 
 /* ========== NARROW SCREENS ========== */
 @media (max-width: 960px) {
-  /* Without the script, the links wrap onto a row of their own under the masthead */
+  /* Without the script, the links wrap onto a row of their own under the masthead. */
   .masthead {
     flex-wrap: wrap;
     height: auto;
@@ -642,7 +644,7 @@
   }
 
   /* With scripting on, the links fold behind the Menu button from the first paint, so
-     nothing moves when the script arrives */
+     nothing moves when the script arrives. */
   @media (scripting: enabled) {
     .masthead {
       flex-wrap: nowrap;
@@ -676,7 +678,7 @@
       display: none;
     }
 
-    /* The open menu lies over the bench, under the masthead, instead of pushing it down */
+    /* The open menu lies over the bench, under the masthead, instead of pushing it down. */
     .menu-open .site-nav {
       position: absolute;
       top: calc(100% + 6px);
@@ -707,7 +709,7 @@
       "device";
   }
 
-  /* Below the stage, in the page's flow, instead of over the 3D view */
+  /* Below the stage, in the page's flow, instead of over the 3D view. */
   .parts {
     grid-area: parts;
     margin: 0;
@@ -740,7 +742,7 @@
     gap: 10px;
   }
 
-  /* The Menu button keeps only its icon here, and its name for screen readers */
+  /* The Menu button keeps only its icon here, and its name for screen readers. */
   .menu-button {
     padding: 0 10px;
   }
@@ -754,7 +756,7 @@
     white-space: nowrap;
   }
 
-  /* The link stays, as an icon the size of a fingertip, still named Source code */
+  /* The link stays, as an icon the size of a fingertip, still named Source code. */
   .source-link {
     justify-content: center;
     width: 44px;

@@ -86,13 +86,13 @@ test("a new safe asks for its PIN and opens with 1234", async () => {
   press(device, "34");
   wait(device, 100); // the chime follows the last key beep, as the board plays one sound at a time
   const open = device.update();
-  // 22 °C reads as 21.7: the converter measures in steps of 4.9 mV, about half a degree
+  // 22 °C reads as 21.7: the converter measures in steps of 4.9 mV, about half a degree.
   assert.deepEqual(screen(device), ["Safe open", "Inside 21.7°C"]);
   assert.equal(open.mode, "open");
   assert.equal(open.servo, 90);
   assert.equal(open.greenLed, true);
   assert.equal(open.light, true);
-  // Four key beeps, then the opening chime
+  // Four key beeps, then the opening chime.
   assert.deepEqual(tones.slice(-2), ["1000/60", "1500/400"]);
 });
 
@@ -107,7 +107,7 @@ test("D or the lock button locks an open safe, and says so", async () => {
   press(device, "1234");
   device.lockButton();
   assert.equal(device.update().mode, "locked");
-  // The button on a locked safe only explains
+  // The button on a locked safe only explains.
   device.lockButton();
   assert.deepEqual(screen(device), ["Already locked", "Enter your PIN"]);
 });
@@ -144,11 +144,11 @@ test("three wrong PINs lock the keypad for a minute, with a countdown", async ()
   assert.equal(shown.triesLit, 0);
   assert.deepEqual(screen(device), ["Locked out", "Wait 60 s"]);
 
-  // Keys do nothing during the lockout, even the right PIN
+  // Keys do nothing during the lockout, even the right PIN.
   press(device, "1234");
   assert.equal(device.update().mode, "lockout");
   wait(device, 30_000);
-  // 30.8 s gone: the countdown rounds the 29.2 left up, as a countdown should
+  // 30.8 s gone: the countdown rounds the 29.2 left up, as a countdown should.
   assert.deepEqual(screen(device), ["Locked out", "Wait 30 s"]);
   wait(device, 30_000);
   shown = device.update();
@@ -166,7 +166,7 @@ test("the right PIN after a wrong one restores all three tries", async () => {
 
 test("pulling the plug does not end a lockout", async () => {
   await safe().then((device) => press(device, "000011112222"));
-  // Power comes back: the saved failures put the safe straight back into a full lockout
+  // Power comes back: the saved failures put the safe straight back into a full lockout.
   const again = await safe();
   assert.equal(again.update().mode, "lockout");
   assert.deepEqual(screen(again), ["Locked out", "Wait 60 s"]);
@@ -431,7 +431,7 @@ test("a damaged or foreign record is ignored: the factory PIN applies", async ()
   press(first, "A123424682468");
   const record = storage.get(EEPROM_KEY)!;
 
-  // One bit off in the PIN: the checksum no longer matches
+  // One bit off in the PIN: the checksum no longer matches.
   storage.set(
     EEPROM_KEY,
     record.replace(
