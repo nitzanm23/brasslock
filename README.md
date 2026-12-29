@@ -107,7 +107,7 @@ flowchart LR
 | `firmware/emulator/`    | `Arduino.h`, the five libraries, and the parts around the board, for the browser build | Browser                      |
 | `src/firmware/`         | Loads the module, feeds it time, keys, and both sensors. Draws the dot-matrix LCD      | Browser                      |
 | `src/circuit/`          | Every part, its role, and its connections. Checked against the sketch's pins in tests  | Browser, tests               |
-| `src/scene/`            | The Three.js stage, the safe model, the circuit model, and the shared LED colors       | Browser (lazy)               |
+| `src/scene/`            | The Three.js stage, the safe and circuit models with their parts, and the LED colors   | Browser (lazy)               |
 | `src/ui/`, `src/audio/` | The device panel, the circuit inspector, and the buzzer sound                          | Browser                      |
 
 ---
@@ -178,7 +178,7 @@ brasslock/
 │   ├── main.ts             # entry point: starts the firmware, the panel, and later the 3D stage
 │   ├── firmware/           # brasslock.wasm (generated), the device wrapper, the LCD renderer
 │   ├── circuit/            # parts, roles, and wiring
-│   ├── scene/              # Three.js stage, safe model, circuit model, LED colors
+│   ├── scene/              # Three.js stage, safe and circuit models and their parts, LED colors
 │   ├── ui/                 # device panel, circuit inspector, masthead menu
 │   ├── audio/              # buzzer sound
 │   └── styles/             # tokens, base, bench, story sections
