@@ -2,7 +2,7 @@
  * BrassLock: the page menu on narrow screens.
  *
  * Under 960 pixels the links to the story fold behind a Menu button. The button says whether
- * the menu is open, and Escape, a click outside or picking a link closes it. The CSS folds the
+ * the menu is open, and Escape, a click outside, or picking a link closes it. The CSS folds the
  * links only when scripting is on, so without JavaScript the button stays hidden and the links
  * wrap onto their own row under the masthead.
  */

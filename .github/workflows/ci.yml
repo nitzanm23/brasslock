@@ -135,7 +135,7 @@ jobs:
 
   package:
     name: Package site
-    needs: [arduino, firmware, validate] # runs only if the board, firmware and site checks passed
+    needs: [arduino, firmware, validate] # runs only if the board, firmware, and site checks passed
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 10
