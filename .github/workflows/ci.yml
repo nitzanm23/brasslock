@@ -117,7 +117,8 @@ jobs:
 
       # Serves dist/ with "vite preview" under /brasslock/ and runs Lighthouse 3 times (Chrome is
       # preinstalled on GitHub's Ubuntu runners). The build fails if Accessibility, Best Practices
-      # or SEO drop below 95. Performance is a warning only. The report link appears in the step
+      # or SEO drop below 95. Performance must reach 80 on the median of the three runs, and the
+      # JavaScript each page loads must stay within its budget. The report link appears in the step
       # log.
       - name: Run Lighthouse CI
         run: npx --yes @lhci/cli@0.16.1 autorun --config=.github/lighthouserc.json

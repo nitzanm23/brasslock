@@ -238,7 +238,7 @@ D0 and D1 are also the USB serial pins, and the parts on D0 load the line the up
 
 ### CI & deployment
 
-Every push and pull request runs [`ci.yml`](.github/workflows/ci.yml) with three jobs: the sketch is compiled for `arduino:avr:uno`. The C++ formatting is checked and the WebAssembly module is rebuilt with clang and compared with the committed one. And the site runs `npm run check`, the production build with `DEPLOY_BASE=/brasslock/`, `html-validate`, and Lighthouse CI, which fails the run if Accessibility, Best Practices, or SEO drop below 95. Pushes to `main` that pass all three publish that same `dist/` folder to GitHub Pages. Dependabot opens grouped monthly updates for npm packages and the workflow's actions.
+Every push and pull request runs [`ci.yml`](.github/workflows/ci.yml) with three jobs: the sketch is compiled for `arduino:avr:uno`. The C++ formatting is checked and the WebAssembly module is rebuilt with clang and compared with the committed one. And the site runs `npm run check`, the production build with `DEPLOY_BASE=/brasslock/`, `html-validate`, and Lighthouse CI, which fails the run if Accessibility, Best Practices, or SEO drop below 95, if Performance drops below 80 on the median of three runs, or if a page's JavaScript outgrows its budget. Pushes to `main` that pass all three publish that same `dist/` folder to GitHub Pages. Dependabot opens grouped monthly updates for npm packages and the workflow's actions.
 
 ---
 
