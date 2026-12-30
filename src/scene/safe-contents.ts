@@ -24,7 +24,7 @@ export const roundedBox = (
 
 /** Where the contents sit, in the body's coordinates. */
 export interface ContentsLayout {
-  /** The body's height; the shelf is at 45% of it. */
+  /** The body's height. The shelf is at 45% of it. */
   height: number;
   /** The thickness of the walls, which is also the top of the floor. */
   wall: number;
